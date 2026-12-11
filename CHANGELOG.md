@@ -2,6 +2,14 @@
 > [!IMPORTANT]
 > This is still a work in progress. The current version is not stable and may contain bugs.
 
+## 0.6.0-dev.1 (unreleased)
+- Modernize the API client and config/options flows, isolate device settings per entry, remove redundant POI requests, add HTTP timeouts and response validation.
+- Support both legacy `hint` and newer `hints` alert fields; guard missing forecast and sensor fields; fix forecast updates and calendar event validation.
+- Add native options menus, an optional developer-mode switch, API diagnostics and ten service actions.
+- Add opt-in, persistent test hubs with independent mock weather, alerts, calendars and simulated connection failures. No test hubs are created by default.
+- Keep real entries on the verified production v8 API. Remote test hosts are selectable on test hubs only; availability and authorization have not been verified.
+- Local syntax, parser and simulation tests passed. Full Home Assistant runtime validation pending.
+
 ## 0.5.7 (2026-11-05)
 - Fix: Update calendar state handling for Home Assistant 2026.11.
 - Fix: Handle missing alert dates without failing calendar updates.

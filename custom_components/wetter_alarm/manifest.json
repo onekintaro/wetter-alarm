@@ -1,7 +1,10 @@
 {
   "domain": "wetter_alarm",
   "name": "Wetter-Alarm",
-  "codeowners": ["@onekintaro", "@redlukas"],
+  "codeowners": [
+    "@onekintaro",
+    "@redlukas"
+  ],
   "config_flow": true,
   "dependencies": [],
   "documentation": "https://github.com/onekintaro/wetter-alarm",
@@ -10,5 +13,5 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/onekintaro/wetter-alarm/issues",
   "requirements": [],
-  "version": "0.5.7"
+  "version": "0.6.0-dev.1"
 }
