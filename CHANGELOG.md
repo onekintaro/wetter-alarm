@@ -2,7 +2,7 @@
 > [!IMPORTANT]
 > This is still a work in progress. The current version is not stable and may contain bugs.
 
-## 0.6.0-dev.1 (unreleased)
+## 0.6.0-beta.1 (pre-release; runtime validation pending)
 - Modernize the API client and config/options flows, isolate device settings per entry, remove redundant POI requests, add HTTP timeouts and response validation.
 - Support both legacy `hint` and newer `hints` alert fields; guard missing forecast and sensor fields; fix forecast updates and calendar event validation.
 - Add native options menus, an optional developer-mode switch, API diagnostics and ten service actions.
