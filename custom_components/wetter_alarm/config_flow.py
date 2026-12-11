@@ -2,6 +2,8 @@ from __future__ import annotations
 from .helpers.common.ContextEntry import ContextEntry
 
 import json
+from functools import lru_cache
+from pathlib import Path
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
@@ -15,7 +17,6 @@ from homeassistant.helpers.selector import (
     BooleanSelector
     )
 
-from . import WetterAlarmApiClient
 from .options_flow import WetterAlarmOptionsFlowHandler
 from .helpers.common.translate import load_translations
 from .const import (
@@ -28,12 +29,35 @@ from .helpers.const.config import Config as Conf
 from .helpers.flow.baseOptions import get_base_vars, get_base_schema, get_input_vars
 from .helpers.flow.entityOptions import get_entity_vars, get_entity_schema, create_options
 
-# Load POIs from JSON file
-with open('custom_components/wetter_alarm/pois.json', 'r') as file:
-    POIS = json.load(file)
+@lru_cache(maxsize=1)
+def _load_pois():
+    with Path(__file__).with_name("pois.json").open(encoding="utf-8") as file:
+        return json.load(file)
 
 class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
+
+    async def async_step_import(self, user_input):
+        """Create a test-only config entry from an enabled real entry."""
+        from .test_hubs import TEST_PARENT, is_test, test_entry_payload
+        from .simulation import DEVELOPER_MODE
+        parent = self.hass.config_entries.async_get_entry(user_input.get(TEST_PARENT, ""))
+        if (
+            not parent
+            or parent.domain != DOMAIN
+            or is_test(parent)
+            or parent.disabled_by is not None
+            or not parent.options.get(DEVELOPER_MODE)
+        ):
+            return self.async_abort(reason="developer_required")
+        data, options = test_entry_payload(parent, user_input["name"])
+        await self.async_set_unique_id("test-" + data["test_id"])
+        return self.async_create_entry(title=user_input["name"], data=data, options=options)
+
+    async def _async_pois(self):
+        if not hasattr(self, "_pois"):
+            self._pois = await self.hass.async_add_executor_job(_load_pois)
+        return self._pois
 
     async def async_step_user(self, user_input=None):
         errors = {}
@@ -91,7 +115,7 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         errors = {}
         if user_input is not None:
             poi_id = user_input.get(Conf.POI.ID)
-            poi = next((poi for poi in POIS if poi['poiID'] == poi_id), None)
+            poi = next((poi for poi in await self._async_pois() if poi['poiID'] == poi_id), None)
 
             if poi_id == 0:
                 errors["base"] = Conf.Errors.NO_POI_ID
@@ -105,10 +129,10 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             {
                 vol.Required(
                     Conf.POI.ID,
-                    default="0"
+                    default=0
                 ): NumberSelector({
                     "min": 0,
-                    "max": 999999,
+                    "max": 99999999,
                     "step": 1,
                     "mode": "box",
                 })
@@ -121,7 +145,7 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
             description_placeholders={
                 "title": "title",
-                "description": "description" 
+                "description": "description"
             }
         )
 
@@ -140,40 +164,40 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 errors["base"] = Conf.Errors.NO_CANTON
             else:
                 if selected_canton == "none" and poi_search != "":
-                    for poi in POIS:
+                    for poi in await self._async_pois():
                         poi_name = poi[lang_label]
                         poi_parent_name = poi.get(lang_parent)
                         if poi_parent_name:
                             poi_name = f"{poi_parent_name}, {poi_name}"
-                        
+
                         if poi_search in poi_name.lower():
-                            poi['name'] = poi_name
+                            poi = {**poi, 'name': poi_name}
                             if poi_kind and poi['kind'] in poi_kind:
                                 matching_pois.append(poi)
                 else:
-                    for poi in POIS:
+                    for poi in await self._async_pois():
                         if selected_canton == "other" and poi['canton'] is None:
                             poi_name = poi[lang_label]
                             poi_parent_name = poi.get(lang_parent)
                             if poi_parent_name:
                                 poi_name = f"{poi_parent_name}, {poi_name}"
-                            
+
                             if poi_search in poi_name.lower():
-                                poi['name'] = poi_name
+                                poi = {**poi, 'name': poi_name}
                                 if poi_kind and poi['kind'] in poi_kind:
                                     matching_pois.append(poi)
-                                
+
                         elif poi['canton'] == selected_canton:
                             poi_name = poi[lang_label]
                             poi_parent_name = poi.get(lang_parent)
                             if poi_parent_name:
                                 poi_name = f"{poi_parent_name}, {poi_name}"
-                            
+
                             if poi_search in poi_name.lower():
-                                poi['name'] = poi_name
+                                poi = {**poi, 'name': poi_name}
                                 if poi_kind and poi['kind'] in poi_kind:
                                     matching_pois.append(poi)
-                    
+
 
                 self.context[Conf.POI.KIND] = poi_kind
                 if len(matching_pois) == 1:
@@ -225,7 +249,7 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "description": "description"
             }
         )
-    
+
     async def async_step_select_poi(self, user_input=None):
         errors = {}
         matching_pois = self.context.get(Conf.POI.LIST)
@@ -237,18 +261,22 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
         if user_input is not None and Conf.POI.ID in user_input:
             selected_poi_id = user_input.get(Conf.POI.ID)
-            selected_poi = next(poi for poi in POIS if poi['poiID'] == int(selected_poi_id))
+            selected_poi = next(
+                poi
+                for poi in await self._async_pois()
+                if poi['poiID'] == int(selected_poi_id)
+            )
             self.context[Conf.POI.DATA] = selected_poi
             return await self.async_step_options()
-        
-        
+
+
         options = []
         for poi in matching_pois:
             poi_name = poi[lang_label]
             poi_parent_name = poi.get(lang_parent)
             if poi_parent_name:
                 poi_name = f"{poi_parent_name}, {poi_name}"
-             
+
             poi_kind_translated = translations.get("selector", {}).get(Conf.POI.KIND, {}).get("options", {}).get(poi['kind'], poi['kind'])
             options.append({"label": f"{poi_name} ({poi_kind_translated})", "value": str(poi['poiID'])})
 
@@ -275,7 +303,7 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "description": "description"
             }
         )
-    
+
     # TODO: Implement this function correctly
     async def async_step_map(self, user_input=None):
         errors = {}
@@ -288,7 +316,7 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             # Implementiere die Logik, um POIs basierend auf der Karte zu finden
             matching_pois = [
-                poi for poi in POIS
+                poi for poi in await self._async_pois()
                 if self._is_within_radius(poi['lat'], poi['long'], lat, lon, radius)
             ]
 
@@ -323,19 +351,19 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
 
     async def async_step_options(self, user_input=None):
-        
+
         poi_data = self.context.get(Conf.POI.DATA)
         lang = self.context.get(Opt.Base.Language.LANGUAGE)
         lang_label = f"label_{lang}"
         lang_parent = f"parent_{lang_label}"
-        
+
         poi_name = poi_data.get(lang_label)
         poi_parent_name = poi_data.get(lang_parent)
         if poi_parent_name:
             poi_name = f"{poi_parent_name}, {poi_name}"
 
         poi_name_full = f"{WA_PREFIXES[lang]}{poi_name} ({poi_data['canton']})"
-        
+
         options = {
             Opt.Base.POI.NAME: poi_name_full,
             Opt.Base.POI.NAME_SHORT: poi_name,
@@ -349,19 +377,19 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         }
 
         self.context['entry_data'] = data
-        self.context['entry_options'] = options        
+        self.context['entry_options'] = options
 
-        return await self.async_step_base()       
-       
+        return await self.async_step_base()
+
     #! Options Configuration
-    async def async_step_base(self, user_input=None): 
+    async def async_step_base(self, user_input=None):
         errors = {}
 
         base_vars = self.context['entry_options']
         if user_input is not None:
             self.context['entry_options'] = get_input_vars(user_input)
             return await self.async_step_entitys()
-             
+
         data_schema = get_base_schema(base_vars, False)
 
         return self.async_show_form(
@@ -370,9 +398,9 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             errors=errors,
         )
 
-    async def async_step_entitys(self, user_input=None): 
+    async def async_step_entitys(self, user_input=None):
         errors = {}
-       
+
         getOptions = self.context['entry_options']
 
         if user_input is not None:
@@ -380,14 +408,20 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             options = create_options(getOptions, user_input)
             options[Opt.Base.BASE_CONFIG][Opt.Base.Language.LANGUAGE] = self.context.get(Opt.Base.Language.LANGUAGE)
             poi_name_full = options[Opt.Base.BASE_CONFIG][Opt.Base.POI.NAME]
-            
+            # Existing entries may predate unique IDs. Check their POI data too.
+            poi_id = str(data[Conf.POI.ID])
+            await self.async_set_unique_id(poi_id)
+            self._abort_if_unique_id_configured()
+            for entry in self._async_current_entries():
+                if not entry.data.get("test_parent") and str(entry.data.get(Conf.POI.ID)) == poi_id:
+                    return self.async_abort(reason="already_configured")
             return self.async_create_entry(
                 title=poi_name_full,
                 data=data,
                 options=options,
                 #unique_id=f"{poi_data.get('kind')}_{poi_data.get('poiID')}"
             )
-                  
+
 
         entity_vars = get_entity_vars(getOptions, True)
         data_schema = get_entity_schema(entity_vars)
@@ -396,10 +430,10 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             step_id="entitys",
             data_schema=data_schema,
             errors=errors,
-        ) 
+        )
 
 
     @staticmethod
     @callback
     def async_get_options_flow(config_entry):
-        return WetterAlarmOptionsFlowHandler(config_entry)
+        return WetterAlarmOptionsFlowHandler()

@@ -1,0 +1,142 @@
+set_developer_mode:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    enabled:
+      required: true
+      selector:
+        boolean: null
+simulate_alert:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    scenario:
+      required: true
+      selector:
+        select:
+          options:
+          - wind
+          - hail
+          - snow
+          - rain
+          - thunderstorm
+          - flood
+          - forest_fire
+          - ice
+          - no_alerts
+          - api_error
+          translation_key: simulation_scenario
+    priority:
+      default: 2
+      selector:
+        number:
+          min: 1
+          max: 3
+          step: 1
+          mode: box
+    duration_minutes:
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: min
+          mode: box
+clear_simulation:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+add_test_hub:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    name:
+      selector:
+        text: {}
+remove_test_hub:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+set_api_environment:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    environment:
+      required: true
+      selector:
+        select:
+          options:
+          - production
+          - staging
+          - development
+          - mock
+          translation_key: api_environment
+simulate_weather:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    condition:
+      required: true
+      selector:
+        select:
+          options:
+          - sunny
+          - cloudy
+          - partlycloudy
+          - rainy
+          - snowy
+          - foggy
+          - stormy
+          - moony
+          translation_key: mock_condition
+    temperature:
+      default: 20
+      selector:
+        number:
+          min: -80
+          max: 60
+          step: 0.5
+          mode: box
+          unit_of_measurement: °C
+simulate_api_error:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+    duration_minutes:
+      default: 15
+      selector:
+        number:
+          min: 1
+          max: 120
+          step: 1
+          unit_of_measurement: min
+          mode: box
+refresh:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm
+test_api:
+  fields:
+    config_entry_id:
+      selector:
+        config_entry:
+          integration: wetter_alarm

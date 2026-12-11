@@ -71,20 +71,13 @@ class Device:
         return devices
 
     @staticmethod
-    def setConf(entity_config: dict):
-        if Options.Entity.ENTITY_CONFIG in entity_config:
-            entity_config = entity_config[Options.Entity.ENTITY_CONFIG]
-
-        entity_config[Options.Entity.Hub.SENSORS] = True
-        #_LOGGER.error(f"Entity config: {entity_config}")
-        Device._entity_config = entity_config
+    def entity_config(options: dict) -> dict:
+        """Return a per-entry configuration without modifying the input."""
+        return {**options.get(Options.Entity.ENTITY_CONFIG, options), Options.Entity.Hub.SENSORS: True}
 
     @staticmethod
-    def active() -> Dict[str, List[str]]:
-        if not hasattr(Device, '_entity_config'):
-            return {}
-
-        entity_config = Device._entity_config
+    def active(options: dict) -> Dict[str, List[str]]:
+        entity_config = Device.entity_config(options)
         active_devices = {}
 
         for device_name in dir(devices):
@@ -100,11 +93,8 @@ class Device:
         return active_devices
     
     @staticmethod
-    def isActive(option: str) -> bool:
-        if not hasattr(Device, '_entity_config'):
-            return False
-
-        entity_config = Device._entity_config
+    def isActive(options: dict, option: str) -> bool:
+        entity_config = Device.entity_config(options)
         entry_option = recursive_search(entity_config, option)
         return entry_option is not None and entry_option
         
@@ -120,12 +110,8 @@ class Device:
         return all_devices
 
     @staticmethod
-    def getEntries() -> Dict[str, Dict[str, Any]]:
-        if not hasattr(Device, '_entity_config'):
-            _LOGGER.error("No entity config found")
-            return {}
-
-        entity_config = Device._entity_config
+    def getEntries(options: dict) -> Dict[str, Dict[str, Any]]:
+        entity_config = Device.entity_config(options)
         devices_entries = {}
 
         for device_conf in dir(devices):

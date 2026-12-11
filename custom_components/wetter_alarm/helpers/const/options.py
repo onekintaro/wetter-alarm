@@ -93,43 +93,31 @@ class Options:
 
 
 class OptionConsts:
+    @staticmethod
     def getName(options=None):
-        if not options:
-            return Options.Base.POI.NAME
-        else:
-            name = options[Options.Base.BASE_CONFIG][Options.Base.POI.NAME]
-            return name
-        
+        return (
+            (options or {}).get(Options.Base.BASE_CONFIG, {}).get(Options.Base.POI.NAME)
+            or Options.Base.POI.NAME
+        )
+
+    @staticmethod
     def getLang(options=None):
-        if not options:
-            return Options.Base.Language.DEFAULT
-        else:
-            lang = options[Options.Base.BASE_CONFIG][Options.Base.Language.LANGUAGE]
-            if not lang:
-                return Options.Base.Language.DEFAULT
-            return lang
-        
+        lang = (options or {}).get(Options.Base.BASE_CONFIG, {}).get(Options.Base.Language.LANGUAGE)
+        return lang if lang in Options.Base.Language.LIST else Options.Base.Language.DEFAULT
+
+    @staticmethod
     def getUpdateInterval(options=None):
-        if not options:
-            return timedelta(minutes=Options.Base.Update.DEFAULT)
-        else:
-            int_type = options[Options.Base.BASE_CONFIG][Options.Base.Update.TYPE]
-            int_val = options[Options.Base.BASE_CONFIG][Options.Base.Update.INTERVAL]
-
-            # Check update interval type and value is smaller than 30 min to prevent abuse
-            # Return default 30 minutes
-            if int_type == Options.Base.Update.TYPE_LIST[0] and int_val < Options.Base.Update.MIN:
-                _LOGGER.warning(f"Update interval is smaller than {Options.Base.Update.MIN} minutes. To prevent abuse, the interval is set to {Options.Base.Update.DEFAULT} minutes.")
-                return timedelta(minutes=Options.Base.Update.DEFAULT)
-                #DEBUG
-                #return timedelta(minutes=int_val)
-
-            if not int_type:
-                return timedelta(minutes=Options.Base.Update.DEFAULT)
-            if not int_val:
-                return timedelta(minutes=Options.Base.Update.DEFAULT)
-            if int_type == Options.Base.Update.TYPE_LIST[0]:
-                return timedelta(minutes=int_val)
-            if int_type == Options.Base.Update.TYPE_LIST[1]:
-                return timedelta(hours=int_val)
-            return timedelta(minutes=Options.Base.Update.DEFAULT)
+        base = (options or {}).get(Options.Base.BASE_CONFIG, {})
+        unit = base.get(Options.Base.Update.TYPE)
+        value = base.get(Options.Base.Update.INTERVAL)
+        default = timedelta(minutes=Options.Base.Update.DEFAULT)
+        if unit not in Options.Base.Update.TYPE_LIST or not isinstance(value, (int, float)):
+            return default
+        try:
+            interval = timedelta(**{unit: value})
+        except (OverflowError, ValueError):
+            return default
+        if interval < timedelta(minutes=Options.Base.Update.MIN):
+            _LOGGER.warning("Update interval is too short; using the default interval")
+            return default
+        return interval

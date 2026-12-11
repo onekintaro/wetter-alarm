@@ -231,6 +231,19 @@
       },
       "map_sunshine": {
         "name": "Luce Solare"
+      },
+      "simulation": {
+        "name": "TEST – Simulazione avviso"
+      }
+    },
+    "calendar": {
+      "simulation": {
+        "name": "TEST – Calendario avvisi"
+      }
+    },
+    "switch": {
+      "developer_mode": {
+        "name": "Modalità sviluppatore"
       }
     }
   },
@@ -266,7 +279,53 @@
           "device_maps": "Mappe",
           "device_camera": "Livecams"
         }
+      },
+      "init": {
+        "title": "Impostazioni",
+        "menu_options": {
+          "base": "Impostazioni generali",
+          "entitys": "Dispositivi ed entità",
+          "developer": "Opzioni sviluppatore",
+          "api": "API e connessione",
+          "add_test_hub": "Aggiungi hub di test",
+          "remove_test_hub": "Rimuovi hub di test"
+        }
+      },
+      "developer": {
+        "title": "Opzioni sviluppatore",
+        "description": "Gli avvisi di test sono separati da quelli reali. Il ricaricamento termina le simulazioni.",
+        "data": {
+          "developer_mode": "Attiva modalità sviluppatore"
+        }
+      },
+      "api": {
+        "title": "API e connessione",
+        "description": "Host: {host} · POI: {poi_id} · Ultimo aggiornamento: {last_update}\n\nSolo dati di prova. I dati reali restano invariati.",
+        "data": {
+          "api_environment": "Ambiente API",
+          "debug_logging": "Registrazione di debug estesa"
+        }
+      },
+      "add_test_hub": {
+        "title": "Aggiungi hub di test",
+        "description": "Solo dati di prova. I dati reali restano invariati.",
+        "data": {
+          "name": "Nome facoltativo"
+        }
+      },
+      "remove_test_hub": {
+        "title": "Rimuovi hub di test",
+        "data": {
+          "config_entry_id": "Seleziona hub di test"
+        }
       }
+    },
+    "abort": {
+      "developer_required": "Modalità sviluppatore necessaria",
+      "no_test_hubs": "Nessun hub di test"
+    },
+    "error": {
+      "test_hub_create_failed": "Impossibile creare hub di test"
     }
   },
   "config": {
@@ -342,6 +401,9 @@
     },
     "create_entry": {
       "default": "Allarme Meteo è stato configurato con successo con il POI selezionato."
+    },
+    "abort": {
+      "developer_required": "Modalità sviluppatore necessaria"
     }
   },
   "selector": {
@@ -428,6 +490,159 @@
         "meteo_alert_sensors": "Sensori di Allarme Meteo",
         "meteo_alert_calendar": "Calendario di Allarme Meteo",
         "hail_alert_sensors": "Sensori di Allarme Meteo/Grandine"
+      }
+    },
+    "simulation_scenario": {
+      "options": {
+        "wind": "Vento",
+        "hail": "Grandine",
+        "snow": "Neve",
+        "rain": "Pioggia intensa",
+        "thunderstorm": "Temporale",
+        "flood": "Alluvione",
+        "forest_fire": "Incendio boschivo",
+        "ice": "Ghiaccio",
+        "no_alerts": "Nessun avviso",
+        "api_error": "Errore API"
+      }
+    },
+    "api_environment": {
+      "options": {
+        "production": "Produzione",
+        "staging": "Staging",
+        "development": "Sviluppo",
+        "mock": "Dati di prova locali"
+      }
+    },
+    "mock_condition": {
+      "options": {
+        "sunny": "Soleggiato",
+        "cloudy": "Nuvoloso",
+        "partlycloudy": "Parzialmente nuvoloso",
+        "rainy": "Pioggia",
+        "snowy": "Neve",
+        "foggy": "Nebbia",
+        "stormy": "Temporale",
+        "moony": "Notte serena"
+      }
+    }
+  },
+  "services": {
+    "set_developer_mode": {
+      "name": "Imposta modalità sviluppatore",
+      "description": "Gli avvisi di test sono separati da quelli reali. Il ricaricamento termina le simulazioni.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "enabled": {
+          "name": "Attiva modalità sviluppatore"
+        }
+      }
+    },
+    "simulate_alert": {
+      "name": "Simula avviso",
+      "description": "Gli avvisi di test sono separati da quelli reali. Il ricaricamento termina le simulazioni.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "scenario": {
+          "name": "Scenario di test"
+        },
+        "priority": {
+          "name": "Livello di allerta"
+        },
+        "duration_minutes": {
+          "name": "Durata (minuti)"
+        }
+      }
+    },
+    "clear_simulation": {
+      "name": "Termina simulazione",
+      "description": "Gli avvisi di test sono separati da quelli reali. Il ricaricamento termina le simulazioni.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        }
+      }
+    },
+    "add_test_hub": {
+      "name": "Aggiungi hub di test",
+      "description": "Aggiungi hub di test",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "name": {
+          "name": "Nome hub di test"
+        }
+      }
+    },
+    "remove_test_hub": {
+      "name": "Rimuovi hub di test",
+      "description": "Rimuovi hub di test",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        }
+      }
+    },
+    "set_api_environment": {
+      "name": "Cambia ambiente API",
+      "description": "Cambia ambiente API",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "environment": {
+          "name": "Ambiente API"
+        }
+      }
+    },
+    "simulate_weather": {
+      "name": "Simula meteo",
+      "description": "Solo dati di prova. I dati reali restano invariati.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "condition": {
+          "name": "Condizione meteo"
+        },
+        "temperature": {
+          "name": "Temperatura"
+        }
+      }
+    },
+    "simulate_api_error": {
+      "name": "Simula errore API",
+      "description": "Solo dati di prova. I dati reali restano invariati.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        },
+        "duration_minutes": {
+          "name": "Durata (minuti)"
+        }
+      }
+    },
+    "refresh": {
+      "name": "Aggiorna dati",
+      "description": "Aggiorna dati",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        }
+      }
+    },
+    "test_api": {
+      "name": "Verifica API",
+      "description": "Verifica API",
+      "fields": {
+        "config_entry_id": {
+          "name": "Voce di configurazione"
+        }
       }
     }
   }

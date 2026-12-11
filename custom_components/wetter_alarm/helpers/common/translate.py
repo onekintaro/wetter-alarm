@@ -1,11 +1,14 @@
+"""Read bundled translations independently of the working directory."""
 import json
+from pathlib import Path
 import aiofiles
-import os
 
 async def load_translations(lang):
-    translations_path = f'custom_components/wetter_alarm/translations/{lang}.json'
-    if os.path.exists(translations_path):
-        async with aiofiles.open(translations_path, 'r') as file:
-            content = await file.read()
-            return json.loads(content)
-    return {}
+    if lang not in ("de", "en", "fr", "it"):
+        return {}
+    path = Path(__file__).resolve().parents[2] / "translations" / f"{lang}.json"
+    try:
+        async with aiofiles.open(path, encoding="utf-8") as file:
+            return json.loads(await file.read())
+    except FileNotFoundError:
+        return {}

@@ -14,6 +14,7 @@ from homeassistant.const import (
 )
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity import DeviceInfo
+from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from homeassistant.helpers.typing import ConfigType
 from homeassistant.util import slugify
 
@@ -40,7 +41,7 @@ async def async_setup_entry(
         if weather_entry:
             async_add_entities([WetterAlarmWeather(wetteralarm_data, coordinator)])
 
-class WetterAlarmWeather(WeatherEntity):
+class WetterAlarmWeather(CoordinatorEntity, WeatherEntity):
     """Implementation of Wetter-Alarm weather."""
 
     def __init__(self, wetteralarm_data, coordinator):
@@ -48,18 +49,22 @@ class WetterAlarmWeather(WeatherEntity):
         self._wetteralarm_data = wetteralarm_data
         self._coordinator = coordinator
         self._attr_name = f"{coordinator._name} Weather"
-        self._attr_unique_id = slugify(self._attr_name)
-        
+        self._attr_unique_id = (
+            f"{coordinator._poi_id}_weather"
+            if coordinator.is_test
+            else slugify(self._attr_name)
+        )
+
         #_LOGGER.debug(f"Setting up weather with id {self._attr_unique_id}")
-        super().__init__()
+        super().__init__(coordinator)
 
     async def async_forecast_daily(self) -> list[Forecast] | None:
         """Return the daily forecast in native units."""
-        return self._wetteralarm_data.get("day_forecasts")
+        return self._wetteralarm_data.get("day_forecasts") if self.available else None
 
     async def async_forecast_hourly(self) -> list[Forecast] | None:
         """Return the hourly forecast in native units."""
-        return self._wetteralarm_data.get("hour_forecasts")
+        return self._wetteralarm_data.get("hour_forecasts") if self.available else None
 
     @property
     def name(self):
@@ -80,7 +85,7 @@ class WetterAlarmWeather(WeatherEntity):
     def supported_features(self):
         """Return the supported features."""
         return WeatherEntityFeature.FORECAST_HOURLY | WeatherEntityFeature.FORECAST_DAILY
-    
+
     # @property
     # def is_daytime(self):
     #     """Return if the sun is currently up."""
@@ -135,19 +140,11 @@ class WetterAlarmWeather(WeatherEntity):
             "poi_geo_subdivision_label": self._wetteralarm_data.get("poi_geo_subdivision_label"),
         }
 
-    async def async_added_to_hass(self) -> None:
-        """Connect to dispatcher listening for entity data notifications."""
-        self.async_on_remove(
-            self._coordinator.async_add_listener(self._handle_coordinator_update)
-        )
-
-    async def async_will_remove_from_hass(self) -> None:
-        """Disconnect dispatcher listening for entity data notifications."""
-        self._coordinator.async_remove_listener(self._handle_coordinator_update)
-
     @callback
     def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        self._wetteralarm_data = self._coordinator.data["weather_data"]
-        #_LOGGER.error(f"Updating weather data: {self._wetteralarm_data}")
-        self.async_write_ha_state()
+        if self.coordinator.data is not None:
+            self._wetteralarm_data = self.coordinator.data["weather_data"]
+        super()._handle_coordinator_update()
+        self.coordinator.config_entry.async_create_task(
+            self.hass, self.async_update_listeners(("daily", "hourly"))
+        )

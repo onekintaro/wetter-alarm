@@ -39,13 +39,13 @@
     },
     "device_lightning": {
       "name": "{poi_name_short} Lightning"
-    },    
+    },
     "device_weather": {
       "name": "{poi_name_short} Weather"
     },
     "device_camera": {
       "name": "{poi_name_short} Livecams"
-    }  
+    }
   },
   "entity": {
     "sensor": {
@@ -231,6 +231,19 @@
       },
       "map_sunshine": {
         "name": "Sunshine"
+      },
+      "simulation": {
+        "name": "TEST – Alert simulation"
+      }
+    },
+    "calendar": {
+      "simulation": {
+        "name": "TEST – Alert calendar"
+      }
+    },
+    "switch": {
+      "developer_mode": {
+        "name": "Developer mode"
       }
     }
   },
@@ -266,7 +279,53 @@
           "device_maps": "Maps Device",
           "device_camera": "Livecams Device"
         }
+      },
+      "init": {
+        "title": "Settings",
+        "menu_options": {
+          "base": "General settings",
+          "entitys": "Devices and entities",
+          "developer": "Developer options",
+          "api": "API and connection",
+          "add_test_hub": "Add test hub",
+          "remove_test_hub": "Remove test hub"
+        }
+      },
+      "developer": {
+        "title": "Developer options",
+        "description": "Test alerts are isolated from real warnings. Reloading the integration ends any running simulation.",
+        "data": {
+          "developer_mode": "Enable developer mode"
+        }
+      },
+      "api": {
+        "title": "API and connection",
+        "description": "Host: {host} · POI: {poi_id} · Last update: {last_update}\n\nTest data only. Real location data remains unchanged.",
+        "data": {
+          "api_environment": "API environment",
+          "debug_logging": "Extended debug logging"
+        }
+      },
+      "add_test_hub": {
+        "title": "Add test hub",
+        "description": "Test data only. Real location data remains unchanged.",
+        "data": {
+          "name": "Optional name"
+        }
+      },
+      "remove_test_hub": {
+        "title": "Remove test hub",
+        "data": {
+          "config_entry_id": "Select test hub"
+        }
       }
+    },
+    "abort": {
+      "developer_required": "Developer mode required",
+      "no_test_hubs": "No test hubs"
+    },
+    "error": {
+      "test_hub_create_failed": "Could not create test hub"
     }
   },
   "config": {
@@ -342,6 +401,9 @@
     },
     "create_entry": {
       "default": "Wetter-Alarm has been successfully set up with the selected POI."
+    },
+    "abort": {
+      "developer_required": "Developer mode required"
     }
   },
   "selector": {
@@ -428,6 +490,159 @@
         "meteo_alert_sensors": "Meteo Alert Sensors",
         "meteo_alert_calendar": "Meteo Alert Calendar",
         "hail_alert_sensors": "Hail Alert Sensors"
+      }
+    },
+    "simulation_scenario": {
+      "options": {
+        "wind": "Wind",
+        "hail": "Hail",
+        "snow": "Snow",
+        "rain": "Heavy rain",
+        "thunderstorm": "Thunderstorm",
+        "flood": "Flood",
+        "forest_fire": "Forest fire",
+        "ice": "Ice",
+        "no_alerts": "No alerts",
+        "api_error": "API error"
+      }
+    },
+    "api_environment": {
+      "options": {
+        "production": "Production",
+        "staging": "Staging",
+        "development": "Development",
+        "mock": "Local mock data"
+      }
+    },
+    "mock_condition": {
+      "options": {
+        "sunny": "Sunny",
+        "cloudy": "Cloudy",
+        "partlycloudy": "Partly cloudy",
+        "rainy": "Rain",
+        "snowy": "Snow",
+        "foggy": "Fog",
+        "stormy": "Thunderstorm",
+        "moony": "Clear night"
+      }
+    }
+  },
+  "services": {
+    "set_developer_mode": {
+      "name": "Set developer mode",
+      "description": "Test alerts are isolated from real warnings. Reloading the integration ends any running simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "enabled": {
+          "name": "Enable developer mode"
+        }
+      }
+    },
+    "simulate_alert": {
+      "name": "Simulate alert",
+      "description": "Test alerts are isolated from real warnings. Reloading the integration ends any running simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "scenario": {
+          "name": "Test scenario"
+        },
+        "priority": {
+          "name": "Warning level"
+        },
+        "duration_minutes": {
+          "name": "Duration (minutes)"
+        }
+      }
+    },
+    "clear_simulation": {
+      "name": "Clear simulation",
+      "description": "Test alerts are isolated from real warnings. Reloading the integration ends any running simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        }
+      }
+    },
+    "add_test_hub": {
+      "name": "Add test hub",
+      "description": "Add test hub",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "name": {
+          "name": "Test hub name"
+        }
+      }
+    },
+    "remove_test_hub": {
+      "name": "Remove test hub",
+      "description": "Remove test hub",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        }
+      }
+    },
+    "set_api_environment": {
+      "name": "Switch API environment",
+      "description": "Switch API environment",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "environment": {
+          "name": "API environment"
+        }
+      }
+    },
+    "simulate_weather": {
+      "name": "Simulate weather",
+      "description": "Test data only. Real location data remains unchanged.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "condition": {
+          "name": "Weather condition"
+        },
+        "temperature": {
+          "name": "Temperature"
+        }
+      }
+    },
+    "simulate_api_error": {
+      "name": "Simulate API failure",
+      "description": "Test data only. Real location data remains unchanged.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        },
+        "duration_minutes": {
+          "name": "Duration (minutes)"
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh data",
+      "description": "Refresh data",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        }
+      }
+    },
+    "test_api": {
+      "name": "Test API",
+      "description": "Test API",
+      "fields": {
+        "config_entry_id": {
+          "name": "Test hub configuration entry"
+        }
       }
     }
   }

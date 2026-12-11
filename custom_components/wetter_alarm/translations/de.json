@@ -231,6 +231,19 @@
       },
       "map_sunshine": {
         "name": "Sonnenschein"
+      },
+      "simulation": {
+        "name": "TEST – Warnungssimulation"
+      }
+    },
+    "calendar": {
+      "simulation": {
+        "name": "TEST – Warnungskalender"
+      }
+    },
+    "switch": {
+      "developer_mode": {
+        "name": "Entwicklermodus"
       }
     }
   },
@@ -266,7 +279,53 @@
           "device_maps": "Karten",
           "device_camera": "Livecams"
         }
+      },
+      "init": {
+        "title": "Einstellungen",
+        "menu_options": {
+          "base": "Allgemeine Einstellungen",
+          "entitys": "Geräte und Entitäten",
+          "developer": "Entwickleroptionen",
+          "api": "API und Verbindung",
+          "add_test_hub": "Test-Hub hinzufügen",
+          "remove_test_hub": "Test-Hub entfernen"
+        }
+      },
+      "developer": {
+        "title": "Entwickleroptionen",
+        "description": "Testwarnungen sind strikt von realen Warnungen getrennt. Aktive Simulationen werden beim Neuladen beendet.",
+        "data": {
+          "developer_mode": "Entwicklermodus aktivieren"
+        }
+      },
+      "api": {
+        "title": "API und Verbindung",
+        "description": "Host: {host} · POI: {poi_id} · Letzte Aktualisierung: {last_update}\n\nNur Testdaten. Die produktiven Standortdaten bleiben unverändert.",
+        "data": {
+          "api_environment": "API-Umgebung",
+          "debug_logging": "Erweitertes Debug-Logging"
+        }
+      },
+      "add_test_hub": {
+        "title": "Test-Hub hinzufügen",
+        "description": "Nur Testdaten. Die produktiven Standortdaten bleiben unverändert.",
+        "data": {
+          "name": "Optionaler Name"
+        }
+      },
+      "remove_test_hub": {
+        "title": "Test-Hub entfernen",
+        "data": {
+          "config_entry_id": "Test-Hub auswählen"
+        }
       }
+    },
+    "abort": {
+      "developer_required": "Entwicklermodus erforderlich",
+      "no_test_hubs": "Keine Test-Hubs vorhanden"
+    },
+    "error": {
+      "test_hub_create_failed": "Test-Hub konnte nicht erstellt werden"
     }
   },
   "config": {
@@ -342,6 +401,9 @@
     },
     "create_entry": {
       "default": "Wetter-Alarm wurde erfolgreich mit dem ausgewählten POI eingerichtet."
+    },
+    "abort": {
+      "developer_required": "Entwicklermodus erforderlich"
     }
   },
   "selector": {
@@ -428,6 +490,159 @@
         "meteo_alert_sensors": "Wetter Alarm Sensoren",
         "meteo_alert_calendar": "Wetter Alarm Kalender",
         "hail_alert_sensors": "Wetter/Hagel Alarm Sensoren"
+      }
+    },
+    "simulation_scenario": {
+      "options": {
+        "wind": "Sturm",
+        "hail": "Hagel",
+        "snow": "Schnee",
+        "rain": "Starkregen",
+        "thunderstorm": "Gewitter",
+        "flood": "Hochwasser",
+        "forest_fire": "Waldbrand",
+        "ice": "Glatteis",
+        "no_alerts": "Keine Warnungen",
+        "api_error": "API-Ausfall"
+      }
+    },
+    "api_environment": {
+      "options": {
+        "production": "Produktion",
+        "staging": "Staging",
+        "development": "Entwicklung",
+        "mock": "Lokale Testdaten"
+      }
+    },
+    "mock_condition": {
+      "options": {
+        "sunny": "Sonnig",
+        "cloudy": "Bewölkt",
+        "partlycloudy": "Teilweise bewölkt",
+        "rainy": "Regen",
+        "snowy": "Schnee",
+        "foggy": "Nebel",
+        "stormy": "Gewitter",
+        "moony": "Klare Nacht"
+      }
+    }
+  },
+  "services": {
+    "set_developer_mode": {
+      "name": "Entwicklermodus umschalten",
+      "description": "Testwarnungen sind strikt von realen Warnungen getrennt. Aktive Simulationen werden beim Neuladen beendet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "enabled": {
+          "name": "Entwicklermodus aktivieren"
+        }
+      }
+    },
+    "simulate_alert": {
+      "name": "Testwarnung simulieren",
+      "description": "Testwarnungen sind strikt von realen Warnungen getrennt. Aktive Simulationen werden beim Neuladen beendet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "scenario": {
+          "name": "Testszenario"
+        },
+        "priority": {
+          "name": "Warnstufe"
+        },
+        "duration_minutes": {
+          "name": "Dauer (Minuten)"
+        }
+      }
+    },
+    "clear_simulation": {
+      "name": "Simulation beenden",
+      "description": "Testwarnungen sind strikt von realen Warnungen getrennt. Aktive Simulationen werden beim Neuladen beendet.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        }
+      }
+    },
+    "add_test_hub": {
+      "name": "Test-Hub hinzufügen",
+      "description": "Test-Hub hinzufügen",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "name": {
+          "name": "Name des Test-Hubs"
+        }
+      }
+    },
+    "remove_test_hub": {
+      "name": "Test-Hub entfernen",
+      "description": "Test-Hub entfernen",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        }
+      }
+    },
+    "set_api_environment": {
+      "name": "API-Umgebung wechseln",
+      "description": "API-Umgebung wechseln",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "environment": {
+          "name": "API-Umgebung"
+        }
+      }
+    },
+    "simulate_weather": {
+      "name": "Wetter simulieren",
+      "description": "Nur Testdaten. Die produktiven Standortdaten bleiben unverändert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "condition": {
+          "name": "Wetterzustand"
+        },
+        "temperature": {
+          "name": "Temperatur"
+        }
+      }
+    },
+    "simulate_api_error": {
+      "name": "API-Ausfall simulieren",
+      "description": "Nur Testdaten. Die produktiven Standortdaten bleiben unverändert.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        },
+        "duration_minutes": {
+          "name": "Dauer (Minuten)"
+        }
+      }
+    },
+    "refresh": {
+      "name": "Daten aktualisieren",
+      "description": "Daten aktualisieren",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        }
+      }
+    },
+    "test_api": {
+      "name": "API testen",
+      "description": "API testen",
+      "fields": {
+        "config_entry_id": {
+          "name": "Konfigurationseintrag"
+        }
       }
     }
   }

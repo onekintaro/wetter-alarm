@@ -4,7 +4,7 @@ from typing import Callable
 from homeassistant.components.sensor import SensorEntityDescription, SensorDeviceClass, SensorStateClass
 from homeassistant.helpers.typing import StateType
 
-@dataclass(kw_only=True)
+@dataclass(frozen=True, kw_only=True)
 class WAEntityDescription(SensorEntityDescription):
     """Describes Wetter Alarm sensor entity."""
     exists_fn: Callable[[dict], bool] = lambda _: True

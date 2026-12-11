@@ -16,8 +16,7 @@ def get_entity_vars(config_entry, is_conf=False):
         poi_options = config_entry.options
         options_entity = poi_options.get(Entity.ENTITY_CONFIG, {})
         
-        Device.setConf(options_entity)
-        selected = Device.active()    
+        selected = Device.active(options_entity)    
 
     return {
         "selected": selected,

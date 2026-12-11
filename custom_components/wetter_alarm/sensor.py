@@ -17,6 +17,8 @@ from .const import (
     DOMAIN, WETTERALARM_COORDINATOR
 )
 from .coordinator import WetterAlarmCoordinator
+from .simulation import SIMULATION
+from homeassistant.helpers.entity import EntityCategory
 from .helpers.sensor.remove import remove_unused_sensors
 
 from .helpers.const.entities import WAEntityDescription
@@ -46,7 +48,7 @@ async def async_setup_entry(
 
     # _LOGGER.error(f"async_setup_entry called with sensors {sensors}")
 
-    await coordinator.async_config_entry_first_refresh()
+    sensors.append(WetterAlarmSimulationSensor(coordinator, hass_data[SIMULATION]))
     async_add_entities(sensors)
 
     #TODO: Remove unused sensors Repair!
@@ -61,7 +63,12 @@ class WetterAlarmSensorEntity(CoordinatorEntity, SensorEntity):
     entity_description: WAEntityDescription
     _attr_has_entity_name = True
 
-    def __init__(self, coordinator: WetterAlarmCoordinator, device_name: str, description: WAEntityDescription) -> None:
+    def __init__(
+        self,
+        coordinator: WetterAlarmCoordinator,
+        device_name: str,
+        description: WAEntityDescription,
+    ) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator)
         self.entity_description = description
@@ -74,15 +81,25 @@ class WetterAlarmSensorEntity(CoordinatorEntity, SensorEntity):
     @property
     def native_value(self) -> Any:
         """Return the state of the sensor."""
-        value = self.entity_description.value_fn(self._coordinator.data)
-        if self.entity_description.device_class == SensorDeviceClass.TIMESTAMP and value is not None:
+        try:
+            value = self.entity_description.value_fn(self._coordinator.data)
+        except (KeyError, TypeError, IndexError):
+            return None
+        if isinstance(value, (list, tuple)):
+            return ", ".join(map(str, value))
+        if (
+            self.entity_description.device_class == SensorDeviceClass.TIMESTAMP
+            and isinstance(value, str)
+        ):
             try:
                 value = datetime.fromisoformat(value.replace("Z", "+00:00"))
+                if value.tzinfo is None:
+                    return None
             except ValueError as e:
                 _LOGGER.error(f"Error parsing datetime for {self.entity_description.key}: {e}")
                 return None
         return value
-    
+
     @property
     def icon(self):
         """Return the icon of the sensor."""
@@ -103,14 +120,44 @@ class WetterAlarmSensorEntity(CoordinatorEntity, SensorEntity):
     @property
     def available(self):
         """Return if state is available."""
-        return self._coordinator.data is not None
+        return super().available and self._coordinator.data is not None
 
-    async def async_added_to_hass(self) -> None:
-        """Connect to dispatcher listening for entity data notifications."""
-        self.async_on_remove(
-            self._coordinator.async_add_listener(self.async_write_ha_state)
-        )
 
-    async def async_update(self) -> None:
-        """Get the latest data and updates the states."""
-        await self._coordinator.async_request_refresh()
+
+
+class WetterAlarmSimulationSensor(SensorEntity):
+    """Explicitly separate test state, never a production warning sensor."""
+
+    _attr_has_entity_name = True
+    _attr_should_poll = False
+    _attr_translation_key = "simulation"
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+    _attr_icon = "mdi:flask-outline"
+
+    def __init__(self, coordinator, simulation):
+        self._simulation = simulation
+        self._attr_unique_id = f"{coordinator._poi_id}_developer_simulation"
+        self._attr_device_info = coordinator.get_hub_device_info()
+
+    async def async_added_to_hass(self):
+        await super().async_added_to_hass()
+        self.async_on_remove(self._simulation.listen(self.async_write_ha_state))
+
+    @property
+    def available(self):
+        return self._simulation.enabled
+
+    @property
+    def native_value(self):
+        return self._simulation.alert.scenario if self._simulation.alert else "idle"
+
+    @property
+    def extra_state_attributes(self):
+        alert = self._simulation.alert
+        return {
+            "simulated": True,
+            "has_alerts": bool(alert and alert.has_alert),
+            "priority": alert.priority if alert and alert.has_alert else None,
+            "valid_from": alert.start.isoformat() if alert else None,
+            "valid_to": alert.end.isoformat() if alert else None,
+        }

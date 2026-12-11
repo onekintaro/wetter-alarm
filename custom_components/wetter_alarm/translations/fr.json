@@ -231,6 +231,19 @@
       },
       "map_sunshine": {
         "name": "Ensoleillement"
+      },
+      "simulation": {
+        "name": "TEST – Simulation d’alerte"
+      }
+    },
+    "calendar": {
+      "simulation": {
+        "name": "TEST – Calendrier d’alertes"
+      }
+    },
+    "switch": {
+      "developer_mode": {
+        "name": "Mode développeur"
       }
     }
   },
@@ -266,7 +279,53 @@
           "device_maps": "Cartes",
           "device_camera": "Livecams"
         }
+      },
+      "init": {
+        "title": "Paramètres",
+        "menu_options": {
+          "base": "Paramètres généraux",
+          "entitys": "Appareils et entités",
+          "developer": "Options développeur",
+          "api": "API et connexion",
+          "add_test_hub": "Ajouter un hub de test",
+          "remove_test_hub": "Supprimer un hub de test"
+        }
+      },
+      "developer": {
+        "title": "Options développeur",
+        "description": "Les alertes de test sont isolées des alertes réelles. Le rechargement arrête toute simulation.",
+        "data": {
+          "developer_mode": "Activer le mode développeur"
+        }
+      },
+      "api": {
+        "title": "API et connexion",
+        "description": "Hôte : {host} · POI : {poi_id} · Dernière mise à jour : {last_update}\n\nDonnées de test uniquement. Les données réelles restent inchangées.",
+        "data": {
+          "api_environment": "Environnement API",
+          "debug_logging": "Journalisation détaillée"
+        }
+      },
+      "add_test_hub": {
+        "title": "Ajouter un hub de test",
+        "description": "Données de test uniquement. Les données réelles restent inchangées.",
+        "data": {
+          "name": "Nom facultatif"
+        }
+      },
+      "remove_test_hub": {
+        "title": "Supprimer un hub de test",
+        "data": {
+          "config_entry_id": "Sélectionner le hub de test"
+        }
       }
+    },
+    "abort": {
+      "developer_required": "Mode développeur requis",
+      "no_test_hubs": "Aucun hub de test"
+    },
+    "error": {
+      "test_hub_create_failed": "Impossible de créer le hub de test"
     }
   },
   "config": {
@@ -342,6 +401,9 @@
     },
     "create_entry": {
       "default": "Alerte Météo a été configuré avec succès avec le POI sélectionné."
+    },
+    "abort": {
+      "developer_required": "Mode développeur requis"
     }
   },
   "selector": {
@@ -428,6 +490,159 @@
         "meteo_alert_sensors": "Capteurs d'Alerte Météo",
         "meteo_alert_calendar": "Calendrier d'Alerte Météo",
         "hail_alert_sensors": "Capteurs d'Alerte Météo/Grêle"
+      }
+    },
+    "simulation_scenario": {
+      "options": {
+        "wind": "Vent",
+        "hail": "Grêle",
+        "snow": "Neige",
+        "rain": "Fortes pluies",
+        "thunderstorm": "Orage",
+        "flood": "Inondation",
+        "forest_fire": "Incendie de forêt",
+        "ice": "Verglas",
+        "no_alerts": "Aucune alerte",
+        "api_error": "Erreur API"
+      }
+    },
+    "api_environment": {
+      "options": {
+        "production": "Production",
+        "staging": "Préproduction",
+        "development": "Développement",
+        "mock": "Données fictives locales"
+      }
+    },
+    "mock_condition": {
+      "options": {
+        "sunny": "Ensoleillé",
+        "cloudy": "Nuageux",
+        "partlycloudy": "Partiellement nuageux",
+        "rainy": "Pluie",
+        "snowy": "Neige",
+        "foggy": "Brouillard",
+        "stormy": "Orage",
+        "moony": "Nuit claire"
+      }
+    }
+  },
+  "services": {
+    "set_developer_mode": {
+      "name": "Activer ou désactiver le mode développeur",
+      "description": "Les alertes de test sont isolées des alertes réelles. Le rechargement arrête toute simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "enabled": {
+          "name": "Activer le mode développeur"
+        }
+      }
+    },
+    "simulate_alert": {
+      "name": "Simuler une alerte",
+      "description": "Les alertes de test sont isolées des alertes réelles. Le rechargement arrête toute simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "scenario": {
+          "name": "Scénario de test"
+        },
+        "priority": {
+          "name": "Niveau d’alerte"
+        },
+        "duration_minutes": {
+          "name": "Durée (minutes)"
+        }
+      }
+    },
+    "clear_simulation": {
+      "name": "Arrêter la simulation",
+      "description": "Les alertes de test sont isolées des alertes réelles. Le rechargement arrête toute simulation.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        }
+      }
+    },
+    "add_test_hub": {
+      "name": "Ajouter un hub de test",
+      "description": "Ajouter un hub de test",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "name": {
+          "name": "Nom du hub de test"
+        }
+      }
+    },
+    "remove_test_hub": {
+      "name": "Supprimer un hub de test",
+      "description": "Supprimer un hub de test",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        }
+      }
+    },
+    "set_api_environment": {
+      "name": "Changer d’environnement API",
+      "description": "Changer d’environnement API",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "environment": {
+          "name": "Environnement API"
+        }
+      }
+    },
+    "simulate_weather": {
+      "name": "Simuler la météo",
+      "description": "Données de test uniquement. Les données réelles restent inchangées.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "condition": {
+          "name": "Conditions météo"
+        },
+        "temperature": {
+          "name": "Température"
+        }
+      }
+    },
+    "simulate_api_error": {
+      "name": "Simuler une panne API",
+      "description": "Données de test uniquement. Les données réelles restent inchangées.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        },
+        "duration_minutes": {
+          "name": "Durée (minutes)"
+        }
+      }
+    },
+    "refresh": {
+      "name": "Actualiser les données",
+      "description": "Actualiser les données",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        }
+      }
+    },
+    "test_api": {
+      "name": "Tester l’API",
+      "description": "Tester l’API",
+      "fields": {
+        "config_entry_id": {
+          "name": "Entrée de configuration"
+        }
       }
     }
   }
