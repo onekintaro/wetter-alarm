@@ -12,6 +12,8 @@ Developer mode is off by default. Test hubs are opt-in and have separate configu
 
 Simulation behavior is being revised for the next beta. Check the installed version's action descriptions and release notes rather than relying on future action schemas.
 
+For the published beta's action names, options and test-hub setup, see the [Beta 1 developer reference](beta-1.md).
+
 ## Contribute
 
 Read the [contribution guidelines](https://github.com/onekintaro/wetter-alarm/blob/main/CONTRIBUTING.md). Keep changes readable and focused, include tests, and do not reformat unrelated code.
