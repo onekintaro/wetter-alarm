@@ -20,14 +20,16 @@ Read the [contribution guidelines](https://github.com/onekintaro/wetter-alarm/bl
 
 ## Documentation development
 
-With Node.js installed:
+Clone the independent `documentation` branch and use Node.js:
 
 ```sh
+git fetch origin data
+git worktree add --detach .data origin/data
 npm install
 npm run docs:dev
 npm run docs:build
 ```
 
-The build generates the POI search data from the existing bundled database. Generated files are not committed.
+The build generates regional search files from the shared `data` branch snapshot. Generated files are not committed. It does not call the Wetter-Alarm API.
 
-The Pages deployment workflow requires the repository's Pages source to be set to GitHub Actions.
+The Pages workflow runs on pushes to the documentation branch. Pages must use GitHub Actions and the github-pages environment must permit this branch.

@@ -1,15 +1,7 @@
-# Wetter-Alarm documentation
+# Documentation source
 
-The documentation site is prepared for GitHub Pages. The Markdown source is also readable directly on GitHub.
+This website documents the 0.6.0 development series, with stable 0.5.7 and version-specific beta behavior explicitly identified.
 
-- [Installation and updates](installation.md)
-- [Configuration](configuration.md)
-- [POI directory](../POIs/README.md)
-- [Entities and alerts](entities.md)
-- [Automations](automations.md)
-- [Troubleshooting](troubleshooting.md)
-- [Development](development.md)
-- [API and data](api.md)
-- [Credits and official links](credits.md)
+Start at [Home](index.md) or [Installation](installation.md). The [shared POI data](https://github.com/onekintaro/wetter-alarm/tree/data) is maintained independently.
 
-The guides describe the published 0.5.7 baseline unless marked as preview.
+See the [branch README](../README.md) for local development instructions.

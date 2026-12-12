@@ -1,24 +1,29 @@
 # Installation and updates
 
-## HACS (recommended)
+## Home Assistant 2026.11 and newer: Marketplace
+
+1. Open **Settings → Marketplace**.
+2. Find Wetter-Alarm or add the [repository](https://github.com/onekintaro/wetter-alarm) via the custom repository link if needed.
+3. Select Install and follow the [configuration guide](configuration.md).
+
+For a fresh Marketplace installation, Home Assistant normally opens the setup flow immediately, without a restart. If Home Assistant requests a restart, follow that instruction.
+
+## Home Assistant 2026.8–2026.10: HACS
 
 [![Open in HACS](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=onekintaro&repository=wetter-alarm&category=integration)
 
-1. Open Wetter-Alarm in HACS and download the integration.
-2. Restart Home Assistant.
-3. Open **Settings → Devices & services → Add integration**.
-4. Select Wetter-Alarm and follow the [configuration guide](configuration.md).
+Download Wetter-Alarm via HACS. Restart if required, then open **Settings → Devices & services → Add integration** and select Wetter-Alarm.
 
-Version 0.5.7 requires Home Assistant 2026.8.0 or newer.
+The minimum supported Home Assistant version for 0.5.7 is 2026.8.0.
 
 ## Manual installation
 
-Download the desired [GitHub release](https://github.com/onekintaro/wetter-alarm/releases). Copy the contents of `custom_components/wetter_alarm/` into the matching directory in your Home Assistant configuration. Restart Home Assistant.
-
-The folder name uses an underscore.
+Download the desired [release](https://github.com/onekintaro/wetter-alarm/releases). Copy the contents of `custom_components/wetter_alarm/` into the matching directory in the Home Assistant configuration. Restart if the integration is not discovered or Home Assistant requires it.
 
 ## Updates and rollback
 
-Back up your Home Assistant configuration before updating. In HACS, download the desired version and restart Home Assistant. Do not delete the existing integration entry just to update the code.
+Back up the Home Assistant configuration, install the desired version and restart Home Assistant to load changed Python modules. Reloading a hub is not a substitute for a code-update restart.
 
-Pre-releases are experimental. Select them deliberately when testing. Reinstall the regular release if necessary; configuration changes introduced by newer versions may require restoring a backup.
+Configuration changes, test hubs and simulations normally do not require a full restart. Pre-releases are experimental; use them deliberately.
+
+See the [Home Assistant 2026.11 release notes](https://www.home-assistant.io/blog/2026/11/04/release-202611/) for the Marketplace transition.

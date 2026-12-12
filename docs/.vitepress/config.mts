@@ -37,6 +37,8 @@ export default defineConfig({
         text: 'Project',
         items: [
           { text: 'Development', link: '/development' },
+          { text: '0.6.0 preview', link: '/preview' },
+          { text: 'Beta 1 reference', link: '/beta-1' },
           { text: 'API and data', link: '/api' },
           { text: 'Credits & links', link: '/credits' },
           { text: 'Changelog', link: repository + '/blob/main/CHANGELOG.md' },

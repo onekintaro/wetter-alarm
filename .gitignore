@@ -1,7 +1,5 @@
-/.history
-
-**/__pycache__/
 node_modules/
+.data/
 docs/.vitepress/cache/
 docs/.vitepress/dist/
 docs/public/poi-data/

@@ -28,4 +28,6 @@ features:
     details: Native entities, configuration flows and support for dashboards and automations.
 ---
 
+The current stable release is 0.5.7. The [0.6.0 preview](/preview) describes planned changes and is not a release announcement.
+
 This is an independent community integration. For official weather warnings, also use the [Wetter-Alarm app and website](/credits).

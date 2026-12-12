@@ -4,11 +4,19 @@ import { join } from 'node:path'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const output = join(root, 'docs', 'public', 'poi-data')
-const input = join(root, 'custom_components', 'wetter_alarm', 'pois.json')
+const input = process.env.POI_DATA_FILE || join(root, '.data', 'pois.json')
 const pois = JSON.parse(await readFile(input, 'utf8'))
+if (!Array.isArray(pois) || !pois.length) {
+  throw new Error('Invalid or empty POI dataset')
+}
 const groups = new Map()
+const ids = new Set()
 
 for (const poi of pois) {
+  if (!Number.isInteger(poi.poiID) || ids.has(poi.poiID)) {
+    throw new Error('Invalid or duplicate POI ID: ' + poi.poiID)
+  }
+  ids.add(poi.poiID)
   const region = poi.canton ?? 'No-Canton'
   if (!/^(?:[A-Z]{1,2}|No-Canton)$/.test(region)) {
     throw new Error('Unexpected POI region: ' + region)

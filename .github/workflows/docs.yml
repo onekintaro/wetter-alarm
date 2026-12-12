@@ -2,18 +2,7 @@ name: Documentation
 
 on:
   push:
-    branches:
-      - main
-      - develop/0.6.0
-    paths:
-      - 'docs/**'
-      - 'scripts/prepare-docs.mjs'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'custom_components/wetter_alarm/pois.json'
-      - 'logo.png'
-      - '.github/workflows/docs.yml'
-  workflow_dispatch:
+    branches: [documentation]
 
 permissions:
   contents: read
@@ -23,21 +12,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      - name: Check out shared POI data
+        uses: actions/checkout@v5
+        with:
+          ref: data
+          path: .data
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
-      - name: Install documentation dependencies
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build documentation
         run: npm run docs:build
-      - name: Upload Pages artifact
-        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
-        uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: docs/.vitepress/dist
 
   deploy:
-    if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -50,6 +42,6 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Deploy to GitHub Pages
+      - name: Deploy documentation
         id: deployment
         uses: actions/deploy-pages@v4
