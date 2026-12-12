@@ -10,7 +10,7 @@ package = types.ModuleType("wetter_alarm")
 package.__path__ = [str(Path(__file__).resolve().parents[1] / "custom_components/wetter_alarm")]
 sys.modules.setdefault("wetter_alarm", package)
 
-from wetter_alarm.poi_lookup import PoiLookup, PoiLookupError, normalize_poi, search_results
+from wetter_alarm.poi_lookup import PoiLookup, PoiLookupError, normalize_poi, search_results, geoadmin_results
 
 
 POI = {"id": 145053, "kind": "town_section", "canton": "ZH", "zip_value": 8051,
@@ -56,3 +56,33 @@ class TestPoiLookup(unittest.IsolatedAsyncioTestCase):
         response.json = AsyncMock(return_value=POI)
         await PoiLookup(session).by_location(47.4, 8.57)
         self.assertEqual(session.get.call_args.kwargs["params"], {"lat": 47.4, "long": 8.57})
+
+    def test_geocoder_uses_coordinates_not_foreign_id(self):
+        row = {"id": 123, "attrs": {"label": "<b>8051</b> Zürich &amp; Umgebung",
+                                     "lat": 47.403, "lon": 8.574}}
+        results = geoadmin_results({"results": [row, row]})
+        self.assertEqual(results, [{"label": "8051 Zürich & Umgebung",
+                                   "lat": 47.403, "lon": 8.574}])
+
+    def test_geocoder_invalid_and_empty(self):
+        self.assertEqual(geoadmin_results({"results": []}), [])
+        with self.assertRaises(PoiLookupError):
+            geoadmin_results({"results": [{"attrs": {"label": "Invalid", "lat": 999, "lon": 0}}]})
+
+    async def test_geocoder_zip_query(self):
+        session = MagicMock()
+        response = session.get.return_value.__aenter__.return_value
+        response.status = 200
+        response.json = AsyncMock(return_value={"results": []})
+        await PoiLookup(session).search_locations("8051")
+        params = session.get.call_args.kwargs["params"]
+        self.assertEqual(params["origins"], "zipcode")
+        self.assertEqual(params["searchText"], "8051")
+        self.assertEqual(params["limit"], 15)
+        self.assertEqual(session.get.call_count, 1)
+
+    async def test_geocoder_unavailable(self):
+        session = MagicMock()
+        session.get.return_value.__aenter__.return_value.status = 429
+        with self.assertRaisesRegex(PoiLookupError, "poi_geocoding_unavailable"):
+            await PoiLookup(session).search_locations("Zürich")

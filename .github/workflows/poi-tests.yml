@@ -1,0 +1,26 @@
+name: POI lookup tests
+
+on:
+  push:
+    branches: ['develop/0.6.0']
+    paths:
+      - 'custom_components/wetter_alarm/poi_lookup.py'
+      - 'custom_components/wetter_alarm/config_flow.py'
+      - 'custom_components/wetter_alarm/translations/**'
+      - 'tests/test_poi_lookup.py'
+      - '.github/workflows/poi-tests.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+      - run: python -m pip install aiohttp
+      - run: python -m compileall -q custom_components/wetter_alarm
+      - run: python -m unittest discover -s tests -p test_poi_lookup.py -v

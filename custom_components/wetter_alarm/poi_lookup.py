@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+import html
+import re
+
 import aiohttp
 
 BASE_URL = "https://my.wetteralarm.ch"
 LANGUAGES = ("de", "fr", "it", "en")
+GEOADMIN_SEARCH = "https://api3.geo.admin.ch/rest/services/ech/SearchServer"
+GEOADMIN_LIMIT = 15
 
 
 class PoiLookupError(Exception):
@@ -66,6 +71,39 @@ def search_results(data):
     return list(unique.values())
 
 
+def geoadmin_results(data):
+    """Read documented GeoAdmin location results; IDs are not Wetter-Alarm IDs."""
+    rows = data.get("results") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        raise PoiLookupError("poi_response_invalid")
+    results = []
+    seen = set()
+    for row in rows:
+        attrs = row.get("attrs") if isinstance(row, dict) else None
+        if not isinstance(attrs, dict):
+            continue
+        lat, lon = attrs.get("lat"), attrs.get("lon")
+        if (type(lat) not in (int, float) or type(lon) not in (int, float)
+                or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+            continue
+        label = attrs.get("label")
+        if not isinstance(label, str):
+            continue
+        label = html.unescape(re.sub(r"<[^>]*>", "", label)).strip()
+        if not label:
+            continue
+        key = (label, lat, lon)
+        if key in seen:
+            continue
+        seen.add(key)
+        results.append({"label": label, "lat": lat, "lon": lon})
+        if len(results) == GEOADMIN_LIMIT:
+            break
+    if rows and not results:
+        raise PoiLookupError("poi_response_invalid")
+    return results
+
+
 class PoiLookup:
     def __init__(self, session):
         self.session = session
@@ -87,6 +125,30 @@ class PoiLookup:
                 return await response.json()
         except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
             raise PoiLookupError("poi_unavailable") from exc
+
+    async def search_locations(self, query):
+        """Public Swiss geocoding; resolve only the user-selected result."""
+        try:
+            async with self.session.get(
+                GEOADMIN_SEARCH,
+                params={
+                    "searchText": query,
+                    "type": "locations",
+                    "origins": "zipcode" if query.isascii() and query.isdigit() and len(query) == 4
+                    else "zipcode,gg25,district,gazetteer",
+                    "limit": GEOADMIN_LIMIT,
+                    "sr": 4326,
+                    "returnGeometry": "false",
+                },
+                headers={"Accept": "application/json"},
+                timeout=aiohttp.ClientTimeout(total=20),
+                allow_redirects=False,
+            ) as response:
+                if response.status != 200:
+                    raise PoiLookupError("poi_geocoding_unavailable")
+                return geoadmin_results(await response.json())
+        except (aiohttp.ClientError, TimeoutError, ValueError) as exc:
+            raise PoiLookupError("poi_geocoding_unavailable") from exc
 
     async def search(self, query):
         return search_results(await self._request(

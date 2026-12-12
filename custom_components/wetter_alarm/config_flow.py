@@ -33,6 +33,8 @@ from .helpers.flow.entityOptions import get_entity_vars, get_entity_schema, crea
 
 # Legacy snapshot search is retained, but not exposed in the beta by default.
 USE_LEGACY_POI_SEARCH = False
+# Enable native text search only once supported third-party authorization is available.
+USE_NATIVE_POI_SEARCH = False
 
 @lru_cache(maxsize=1)
 def _load_pois():
@@ -73,7 +75,11 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             if user_input[Conf.POI.SET_BY] == Conf.POI.BY_ID:
                 return await (self.async_step_enter_id() if USE_LEGACY_POI_SEARCH else self.async_step_live_id())
             elif user_input[Conf.POI.SET_BY] == Conf.POI.BY_SEARCH:
-                return await (self.async_step_search() if USE_LEGACY_POI_SEARCH else self.async_step_live_search())
+                if USE_LEGACY_POI_SEARCH:
+                    return await self.async_step_search()
+                if USE_NATIVE_POI_SEARCH:
+                    return await self.async_step_live_search()
+                return await self.async_step_geo_search()
             elif user_input[Conf.POI.SET_BY] == Conf.POI.BY_MAP:
                 if not USE_LEGACY_POI_SEARCH:
                     return await self.async_step_live_map()
@@ -138,6 +144,65 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 vol.Required(Conf.POI.ID): NumberSelector({
                     "min": 1, "max": 999999999, "step": 1, "mode": "box",
                 })
+            }),
+            errors=errors,
+        )
+
+    async def async_step_geo_search(self, user_input=None):
+        """Find Swiss locations through the public GeoAdmin search service."""
+        errors = {}
+        if user_input is not None:
+            query = user_input[Conf.POI.SEARCH].strip()
+            if len(query) < 2:
+                errors["base"] = "poi_query_short"
+            elif len(query) > 100 or len(query.split()) > 10:
+                errors["base"] = "poi_query_long"
+            else:
+                try:
+                    matches = await self._live_lookup().search_locations(query)
+                    if matches:
+                        self._geo_matches = matches
+                        return await self.async_step_geo_select()
+                    errors["base"] = Conf.Errors.NO_POI_FOUND
+                except PoiLookupError as exc:
+                    errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="geo_search",
+            data_schema=vol.Schema({
+                vol.Required(Conf.POI.SEARCH): TextSelector({}),
+            }),
+            errors=errors,
+        )
+
+    async def async_step_geo_select(self, user_input=None):
+        """Resolve just one selected coordinate to a real Wetter-Alarm POI."""
+        errors = {}
+        matches = self._geo_matches
+        if user_input is not None:
+            value = user_input.get("geo_result")
+            if value not in {str(i) for i in range(len(matches))}:
+                errors["base"] = Conf.Errors.NO_POI_FOUND
+            else:
+                location = matches[int(value)]
+                try:
+                    poi = await self._live_lookup().by_location(
+                        location["lat"], location["lon"]
+                    )
+                    self.context[Conf.POI.LIST] = [poi]
+                    return await self.async_step_live_select()
+                except PoiLookupError as exc:
+                    errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="geo_select",
+            data_schema=vol.Schema({
+                vol.Required("geo_result"): SelectSelector({
+                    "options": [
+                        {"value": str(i), "label": result["label"]}
+                        for i, result in enumerate(matches)
+                    ],
+                    "mode": "dropdown",
+                    "custom_value": False,
+                }),
             }),
             errors=errors,
         )

@@ -419,6 +419,20 @@
         "data": {
           "poi_map": "Koordinaten"
         }
+      },
+      "geo_search": {
+        "title": "Schweizer Standort suchen",
+        "description": "Suche mit GeoAdmin nach einem Ortsnamen oder einer PLZ. Die ausgewählten Koordinaten werden dem nächsten Wetter-Alarm-Standort zugeordnet. Für internationale Orte nutze die Karte oder POI-ID.",
+        "data": {
+          "poi_search": "Ortsname oder PLZ"
+        }
+      },
+      "geo_select": {
+        "title": "GeoAdmin-Standort auswählen",
+        "description": "Wähle einen geografischen Treffer. Im nächsten Schritt wird der tatsächliche Wetter-Alarm-POI angezeigt, der vom geografischen Treffer abweichen kann.",
+        "data": {
+          "geo_result": "Standort (GeoAdmin)"
+        }
       }
     },
     "error": {
@@ -429,7 +443,9 @@
       "poi_auth_required": "Die Such-API verlangt eine Autorisierung. Nutze die POI-ID oder Kartenauswahl.",
       "poi_unavailable": "Standortdienst nicht erreichbar. Versuche es später erneut.",
       "poi_response_invalid": "Unerwartete API-Antwort.",
-      "poi_query_short": "Gib mindestens zwei Zeichen ein."
+      "poi_query_short": "Gib mindestens zwei Zeichen ein.",
+      "poi_geocoding_unavailable": "Der GeoAdmin-Suchdienst ist nicht erreichbar. Versuche es erneut oder nutze die Karte oder POI-ID.",
+      "poi_query_long": "Gib höchstens 100 Zeichen und 10 Wörter ein."
     },
     "create_entry": {
       "default": "Wetter-Alarm wurde erfolgreich mit dem ausgewählten POI eingerichtet."
@@ -450,7 +466,7 @@
     "set_poi_by": {
       "options": {
         "set_by_id": "Live-POI-ID eingeben",
-        "set_by_search": "Live-Suche nach Name oder PLZ",
+        "set_by_search": "Schweizer Ort nach Name oder PLZ suchen",
         "set_by_map": "Nächsten Standort auf Karte wählen"
       }
     },

@@ -419,6 +419,20 @@
         "data": {
           "poi_map": "Coordinates"
         }
+      },
+      "geo_search": {
+        "title": "Find a Swiss location",
+        "description": "Search GeoAdmin for a place name or postal code. The selected coordinates are resolved to the nearest Wetter-Alarm location. For international locations, use the map or POI ID.",
+        "data": {
+          "poi_search": "Place name or postal code"
+        }
+      },
+      "geo_select": {
+        "title": "Choose a GeoAdmin location",
+        "description": "Select a geographic result. The next step shows the actual Wetter-Alarm POI, which may differ from the geographic result.",
+        "data": {
+          "geo_result": "Location (GeoAdmin)"
+        }
       }
     },
     "error": {
@@ -429,7 +443,9 @@
       "poi_auth_required": "The search API requires authorization. Use the POI ID or map method.",
       "poi_unavailable": "Location service unavailable. Try again later.",
       "poi_response_invalid": "Unexpected API response.",
-      "poi_query_short": "Enter at least two characters."
+      "poi_query_short": "Enter at least two characters.",
+      "poi_geocoding_unavailable": "The GeoAdmin search service is unavailable. Try again or use the map or POI ID.",
+      "poi_query_long": "Enter no more than 100 characters and 10 words."
     },
     "create_entry": {
       "default": "Wetter-Alarm has been successfully set up with the selected POI."
@@ -450,7 +466,7 @@
     "set_poi_by": {
       "options": {
         "set_by_id": "Enter a live POI ID",
-        "set_by_search": "Search live by name or postal code",
+        "set_by_search": "Search Swiss locations by name or postal code",
         "set_by_map": "Select nearest location on map"
       }
     },

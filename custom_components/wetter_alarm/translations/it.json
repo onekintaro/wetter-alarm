@@ -419,6 +419,20 @@
         "data": {
           "poi_map": "Coordinate"
         }
+      },
+      "geo_search": {
+        "title": "Cerca una località svizzera",
+        "description": "Cerca un nome o CAP con GeoAdmin. Le coordinate selezionate vengono associate al luogo Wetter-Alarm più vicino. Per località internazionali usa la mappa o l’ID POI.",
+        "data": {
+          "poi_search": "Nome o CAP"
+        }
+      },
+      "geo_select": {
+        "title": "Scegli una località GeoAdmin",
+        "description": "Seleziona un risultato geografico. Il vero POI Wetter-Alarm sarà mostrato nel passaggio successivo e può differire dal risultato geografico.",
+        "data": {
+          "geo_result": "Località (GeoAdmin)"
+        }
       }
     },
     "error": {
@@ -429,7 +443,9 @@
       "poi_auth_required": "L’API di ricerca richiede autorizzazione. Usa l’ID o la mappa.",
       "poi_unavailable": "Servizio non disponibile. Riprova più tardi.",
       "poi_response_invalid": "Risposta API inattesa.",
-      "poi_query_short": "Inserisci almeno due caratteri."
+      "poi_query_short": "Inserisci almeno due caratteri.",
+      "poi_geocoding_unavailable": "Il servizio di ricerca GeoAdmin non è disponibile. Riprova o usa la mappa o l’ID POI.",
+      "poi_query_long": "Inserisci al massimo 100 caratteri e 10 parole."
     },
     "create_entry": {
       "default": "Allarme Meteo è stato configurato con successo con il POI selezionato."
@@ -450,7 +466,7 @@
     "set_poi_by": {
       "options": {
         "set_by_id": "Inserisci un ID POI in tempo reale",
-        "set_by_search": "Ricerca per nome o CAP",
+        "set_by_search": "Cerca località svizzere per nome o CAP",
         "set_by_map": "Seleziona il luogo più vicino sulla mappa"
       }
     },
