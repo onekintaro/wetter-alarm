@@ -2,7 +2,12 @@
 > [!IMPORTANT]
 > This is still a work in progress. The current version is not stable and may contain bugs.
 
-## 0.6.0-beta.2 (unreleased)
+## 0.6.0-beta.2 (2026-12-12; pre-release)
+- Add experimental dynamic Swiss location and postal-code search via GeoAdmin, resolving the chosen coordinates to a Wetter-Alarm POI for explicit confirmation.
+- Add live POI ID lookup and nearest-location map selection using the v9 API, while preserving existing config-entry IDs and metadata compatibility.
+- Include postal codes, country codes and time zones when provided by the API.
+- Retain the legacy bundled POI search and native text-search implementation, disabled by default. Native text search requires a supported authorization method; international text search is not available.
+- Add localized setup messages and automated POI lookup tests (10 passing). Full live Home Assistant config-flow validation remains pending.
 - Fix: Only register simulation sensor and calendar when developer mode is active.
 - Fix: Remove stale simulation registry entries from the real location when developer mode is off.
 - Fix: Reload the parent location after changing developer mode.
