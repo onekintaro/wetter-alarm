@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timezone
 from types import SimpleNamespace as NS
 import unittest
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, Mock, call
 package = types.ModuleType('wetter_alarm')
 
 package.__path__ = [
@@ -18,6 +18,7 @@ from wetter_alarm.test_hubs import (
     children,
     add_test_hub,
     set_developer_mode,
+    remove_simulation_entities,
     WEATHER_CONDITIONS,
     TEST_PARENT,
 )
@@ -120,11 +121,43 @@ class TestHubs(unittest.IsolatedAsyncioTestCase):
         await set_developer_mode(h, p, False)
         self.assertFalse(p.options['developer_mode'])
         self.assertIsNone(sim.alert)
-        h.config_entries.async_reload.assert_awaited_once_with('t')
+        self.assertEqual(
+            h.config_entries.async_reload.await_args_list,
+            [call('t'), call('p')],
+        )
         self.assertEqual(children(h, p), [t])
         await set_developer_mode(h, p, True)
-        self.assertEqual(h.config_entries.async_reload.await_count, 2)
+        self.assertEqual(h.config_entries.async_reload.await_count, 4)
         self.assertTrue(sim.enabled)
+
+    def test_remove_only_owned_simulation_entities(self):
+        parent = entry('p')
+        registry = Mock()
+        registry.async_get_entity_id.side_effect = ['sensor.test', 'calendar.test']
+        registry.async_get.side_effect = [
+            NS(config_entry_id='p'),
+            NS(config_entry_id='other'),
+        ]
+        remove_simulation_entities(registry, parent)
+        self.assertEqual(
+            registry.async_get_entity_id.call_args_list,
+            [
+                call('sensor', 'wetter_alarm', '143621_developer_simulation'),
+                call('calendar', 'wetter_alarm', '143621_developer_simulation_calendar'),
+            ],
+        )
+        registry.async_remove.assert_called_once_with('sensor.test')
+
+    def test_cleanup_when_no_simulation_entities_exist(self):
+        registry = Mock()
+        registry.async_get_entity_id.return_value = None
+        remove_simulation_entities(registry, entry('p'))
+        registry.async_remove.assert_not_called()
+
+    def test_cleanup_never_touches_test_hub_registry(self):
+        registry = Mock()
+        remove_simulation_entities(registry, entry('t', test=True))
+        registry.async_get_entity_id.assert_not_called()
 
     async def test_weather_and_alerts_parse_independently(self):
         a, b = (Simulation(True), Simulation(True))

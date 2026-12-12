@@ -27,7 +27,10 @@ async def async_setup_entry(
     coordinator = hass_data[WETTERALARM_COORDINATOR]
     if coordinator.data["devices"][DeviceConst.METEO_ALERT]["entries"].get("calendar"):
         async_add_entities([WetterAlarmCalendar(coordinator)])
-    async_add_entities([WetterAlarmSimulationCalendar(coordinator, hass_data[SIMULATION])])
+    if hass_data[SIMULATION].enabled:
+        async_add_entities(
+            [WetterAlarmSimulationCalendar(coordinator, hass_data[SIMULATION])]
+        )
 
 
 class WetterAlarmCalendar(CalendarEntity):

@@ -52,6 +52,28 @@ def children(hass, parent):
     ]
 
 
+def remove_simulation_entities(registry, entry):
+    """Remove only the two opt-in simulation entities of this real location."""
+    if is_test(entry):
+        return
+
+    poi_id = entry.data.get(Cfg.POI.ID)
+    if poi_id is None:
+        return
+
+    unique_ids = {
+        "sensor": f"{poi_id}_developer_simulation",
+        "calendar": f"{poi_id}_developer_simulation_calendar",
+    }
+    for platform, unique_id in unique_ids.items():
+        entity_id = registry.async_get_entity_id(platform, DOMAIN, unique_id)
+        if entity_id is None:
+            continue
+        registered = registry.async_get(entity_id)
+        if registered and registered.config_entry_id == entry.entry_id:
+            registry.async_remove(entity_id)
+
+
 async def set_developer_mode(hass, parent, enabled):
     """Persist one source of truth and reconcile only the owner's test entries."""
     if is_test(parent):
@@ -61,15 +83,19 @@ async def set_developer_mode(hass, parent, enabled):
     hass.config_entries.async_update_entry(
         parent, options={**parent.options, DEVELOPER_MODE: enabled}
     )
-    runtime = hass.data.get(DOMAIN, {}).get(parent.entry_id)
-    if runtime:
-        runtime[SIMULATION].set_enabled(enabled)
+    runtime_parent = hass.data.get(DOMAIN, {}).get(parent.entry_id)
+    if runtime_parent:
+        runtime_parent[SIMULATION].set_enabled(enabled)
     for child in children(hass, parent):
         if child.disabled_by is None:
             runtime = hass.data.get(DOMAIN, {}).get(child.entry_id)
             if runtime and not enabled:
                 runtime[SIMULATION].set_enabled(False)
             await hass.config_entries.async_reload(child.entry_id)
+
+    # Rebuild the parent platforms to add or remove opt-in entities.
+    if runtime_parent is not None and parent.disabled_by is None:
+        await hass.config_entries.async_reload(parent.entry_id)
 
 
 async def add_test_hub(hass, parent, name=None):

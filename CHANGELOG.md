@@ -2,6 +2,11 @@
 > [!IMPORTANT]
 > This is still a work in progress. The current version is not stable and may contain bugs.
 
+## 0.6.0-beta.2 (unreleased)
+- Fix: Only register simulation sensor and calendar when developer mode is active.
+- Fix: Remove stale simulation registry entries from the real location when developer mode is off.
+- Fix: Reload the parent location after changing developer mode.
+
 ## 0.6.0-beta.1 (pre-release; runtime validation pending)
 - Modernize the API client and config/options flows, isolate device settings per entry, remove redundant POI requests, add HTTP timeouts and response validation.
 - Support both legacy `hint` and newer `hints` alert fields; guard missing forecast and sensor fields; fix forecast updates and calendar event validation.

@@ -48,7 +48,10 @@ async def async_setup_entry(
 
     # _LOGGER.error(f"async_setup_entry called with sensors {sensors}")
 
-    sensors.append(WetterAlarmSimulationSensor(coordinator, hass_data[SIMULATION]))
+    if hass_data[SIMULATION].enabled:
+        sensors.append(
+            WetterAlarmSimulationSensor(coordinator, hass_data[SIMULATION])
+        )
     async_add_entities(sensors)
 
     #TODO: Remove unused sensors Repair!

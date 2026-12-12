@@ -7,13 +7,14 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.components import persistent_notification
+from homeassistant.helpers import entity_registry as er
 
 from .const import DOMAIN, WETTERALARM_COORDINATOR, WETTERALARM_DATA
 from .helpers.const.options import Options as Opt
 from .coordinator import WetterAlarmCoordinator
-from .simulation import SIMULATION
+from .simulation import DEVELOPER_MODE, SIMULATION
 from .services import register_services
-from .test_hubs import is_test, parent_enabled, children
+from .test_hubs import children, is_test, parent_enabled, remove_simulation_entities
 
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,6 +34,9 @@ async def async_setup_entry(hass: HomeAssistant, config_entry: ConfigEntry) -> b
     hass.data.setdefault(DOMAIN, {})
     if is_test(config_entry) and not parent_enabled(hass, config_entry):
         return True
+    if not is_test(config_entry) and not config_entry.options.get(DEVELOPER_MODE):
+        remove_simulation_entities(er.async_get(hass), config_entry)
+
     is_configured = config_entry.options.get(Opt.Base.BASE_CONFIG, {}).get(
         Opt.Base.Options.IS_CONFIGURED, False
     )
