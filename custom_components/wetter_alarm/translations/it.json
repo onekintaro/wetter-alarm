@@ -340,7 +340,7 @@
       },
       "enter_id": {
         "title": "Inserisci l'ID del POI",
-        "description": "Per favore, inserisci l'ID del POI.",
+        "description": "Per favore, inserisci l'ID del POI. Consulta l'[elenco dei POI](https://github.com/onekintaro/wetter-alarm/tree/main/POIs/by-canton) per trovare l'ID della tua località.",
         "data": {
           "poi_id": "ID POI"
         }
