@@ -391,13 +391,45 @@
           "device_maps": "Karten",
           "device_camera": "Livecams"
         }
+      },
+      "live_search": {
+        "title": "Live-Standortsuche (experimentell)",
+        "description": "Gib einen Ortsnamen oder eine PLZ ein. Falls der Dienst eine Autorisierung verlangt, nutze die ID- oder Kartenauswahl.",
+        "data": {
+          "poi_search": "Ortsname oder PLZ"
+        }
+      },
+      "live_id": {
+        "title": "POI-ID eingeben",
+        "description": "Gib eine numerische POI-ID ein.",
+        "data": {
+          "poi_id": "POI-ID"
+        }
+      },
+      "live_select": {
+        "title": "Standort auswählen",
+        "description": "Bestätige den von der API gelieferten Standort.",
+        "data": {
+          "poi_id": "Standort"
+        }
+      },
+      "live_map": {
+        "title": "Standort auf der Karte wählen",
+        "description": "Die API liefert den nächstgelegenen Standort. Bestätige ihn im nächsten Schritt.",
+        "data": {
+          "poi_map": "Koordinaten"
+        }
       }
     },
     "error": {
       "error_no_poi_found": "Kein POI gefunden. Bitte versuche es erneut.",
       "error_no_canton": "Bitte wähle einen Kanton aus.",
       "error_no_poi_id": "Bitte gib eine POI ID ein.",
-      "error_invalid_poi_id": "Ungültige POI ID."
+      "error_invalid_poi_id": "Ungültige POI ID.",
+      "poi_auth_required": "Die Such-API verlangt eine Autorisierung. Nutze die POI-ID oder Kartenauswahl.",
+      "poi_unavailable": "Standortdienst nicht erreichbar. Versuche es später erneut.",
+      "poi_response_invalid": "Unerwartete API-Antwort.",
+      "poi_query_short": "Gib mindestens zwei Zeichen ein."
     },
     "create_entry": {
       "default": "Wetter-Alarm wurde erfolgreich mit dem ausgewählten POI eingerichtet."
@@ -417,9 +449,9 @@
     },
     "set_poi_by": {
       "options": {
-        "set_by_id": "Gib eine POI ID ein",
-        "set_by_search": "POI nach Kanton und Ort suchen",
-        "set_by_map": "Auf Karte auswählen"
+        "set_by_id": "Live-POI-ID eingeben",
+        "set_by_search": "Live-Suche nach Name oder PLZ",
+        "set_by_map": "Nächsten Standort auf Karte wählen"
       }
     },
     "canton": {

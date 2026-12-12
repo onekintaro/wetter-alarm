@@ -8,6 +8,8 @@ import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from .poi_lookup import PoiLookup, PoiLookupError, poi_label
 from homeassistant.helpers.json import JSONEncoder
 from homeassistant.helpers.selector import (
     SelectSelector,
@@ -28,6 +30,9 @@ from .helpers.const.config import Config as Conf
 
 from .helpers.flow.baseOptions import get_base_vars, get_base_schema, get_input_vars
 from .helpers.flow.entityOptions import get_entity_vars, get_entity_schema, create_options
+
+# Legacy snapshot search is retained, but not exposed in the beta by default.
+USE_LEGACY_POI_SEARCH = False
 
 @lru_cache(maxsize=1)
 def _load_pois():
@@ -66,18 +71,19 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             self.context[Opt.Base.Language.LANGUAGE] = user_input[Opt.Base.Language.LANGUAGE]
 
             if user_input[Conf.POI.SET_BY] == Conf.POI.BY_ID:
-                return await self.async_step_enter_id()
+                return await (self.async_step_enter_id() if USE_LEGACY_POI_SEARCH else self.async_step_live_id())
             elif user_input[Conf.POI.SET_BY] == Conf.POI.BY_SEARCH:
-                return await self.async_step_search()
+                return await (self.async_step_search() if USE_LEGACY_POI_SEARCH else self.async_step_live_search())
             elif user_input[Conf.POI.SET_BY] == Conf.POI.BY_MAP:
-                return await self.async_step_map()
+                if not USE_LEGACY_POI_SEARCH:
+                    return await self.async_step_live_map()
 
         data_options = [
             Conf.POI.BY_ID,
             Conf.POI.BY_SEARCH,
-            #TODO: Implement map selection, DISABLING FOR NOW
-            #Conf.POI.BY_MAP
         ]
+        if not USE_LEGACY_POI_SEARCH:
+            data_options.append(Conf.POI.BY_MAP)
         data_schema=vol.Schema(
                 {
                     vol.Required(
@@ -109,6 +115,106 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 "title": "title",
                 "description": "description"
             }
+        )
+
+    def _live_lookup(self):
+        return PoiLookup(async_get_clientsession(self.hass))
+
+    async def async_step_live_id(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            poi_id = int(user_input[Conf.POI.ID])
+            if poi_id <= 0:
+                errors["base"] = Conf.Errors.NO_POI_ID
+            else:
+                try:
+                    self.context[Conf.POI.DATA] = await self._live_lookup().by_id(poi_id)
+                    return await self.async_step_options()
+                except PoiLookupError as exc:
+                    errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="live_id",
+            data_schema=vol.Schema({
+                vol.Required(Conf.POI.ID): NumberSelector({
+                    "min": 1, "max": 999999999, "step": 1, "mode": "box",
+                })
+            }),
+            errors=errors,
+        )
+
+    async def async_step_live_search(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            query = user_input[Conf.POI.SEARCH].strip()
+            if len(query) < 2:
+                errors["base"] = "poi_query_short"
+            else:
+                try:
+                    matches = await self._live_lookup().search(query)
+                    if matches:
+                        self.context[Conf.POI.LIST] = matches
+                        return await self.async_step_live_select()
+                    errors["base"] = Conf.Errors.NO_POI_FOUND
+                except PoiLookupError as exc:
+                    errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="live_search",
+            data_schema=vol.Schema({
+                vol.Required(Conf.POI.SEARCH): TextSelector({}),
+            }),
+            errors=errors,
+        )
+
+    async def async_step_live_select(self, user_input=None):
+        errors = {}
+        matches = self.context[Conf.POI.LIST]
+        lang = self.context[Opt.Base.Language.LANGUAGE]
+        if user_input is not None:
+            poi_id = int(user_input[Conf.POI.ID])
+            if poi_id not in {poi["poiID"] for poi in matches}:
+                errors["base"] = Conf.Errors.INVALID_POI_ID
+            else:
+                try:
+                    self.context[Conf.POI.DATA] = await self._live_lookup().by_id(poi_id)
+                    return await self.async_step_options()
+                except PoiLookupError as exc:
+                    errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="live_select",
+            data_schema=vol.Schema({
+                vol.Required(Conf.POI.ID): SelectSelector({
+                    "options": [
+                        {"value": str(poi["poiID"]), "label": poi_label(poi, lang)}
+                        for poi in matches
+                    ],
+                    "mode": "dropdown",
+                    "custom_value": False,
+                }),
+            }),
+            errors=errors,
+        )
+
+    async def async_step_live_map(self, user_input=None):
+        errors = {}
+        if user_input is not None:
+            location = user_input[Conf.POI.MAP]
+            try:
+                poi = await self._live_lookup().by_location(
+                    location["latitude"], location["longitude"]
+                )
+                self.context[Conf.POI.LIST] = [poi]
+                return await self.async_step_live_select()
+            except PoiLookupError as exc:
+                errors["base"] = exc.reason
+        return self.async_show_form(
+            step_id="live_map",
+            data_schema=vol.Schema({
+                vol.Required(Conf.POI.MAP, default={
+                    "latitude": self.hass.config.latitude,
+                    "longitude": self.hass.config.longitude,
+                }): LocationSelector({}),
+            }),
+            errors=errors,
         )
 
     async def async_step_enter_id(self, user_input=None):
@@ -362,7 +468,10 @@ class WetterAlarmConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         if poi_parent_name:
             poi_name = f"{poi_parent_name}, {poi_name}"
 
-        poi_name_full = f"{WA_PREFIXES[lang]}{poi_name} ({poi_data['canton']})"
+        region = poi_data.get('canton') or poi_data.get('country_code')
+        poi_name_full = f"{WA_PREFIXES[lang]}{poi_name}"
+        if region:
+            poi_name_full += f" ({region})"
 
         options = {
             Opt.Base.POI.NAME: poi_name_full,

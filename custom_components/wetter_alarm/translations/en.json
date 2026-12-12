@@ -391,13 +391,45 @@
           "device_maps": "Maps Device",
           "device_camera": "Livecams Device"
         }
+      },
+      "live_search": {
+        "title": "Live location search (experimental)",
+        "description": "Enter a place name or postal code. If the service requires authorization, use the ID or map method instead.",
+        "data": {
+          "poi_search": "Place name or postal code"
+        }
+      },
+      "live_id": {
+        "title": "Enter POI ID",
+        "description": "Enter a numeric POI ID.",
+        "data": {
+          "poi_id": "POI ID"
+        }
+      },
+      "live_select": {
+        "title": "Choose a location",
+        "description": "Confirm the location returned by the API.",
+        "data": {
+          "poi_id": "Location"
+        }
+      },
+      "live_map": {
+        "title": "Select a location on the map",
+        "description": "The API returns the nearest location. You can confirm it in the next step.",
+        "data": {
+          "poi_map": "Coordinates"
+        }
       }
     },
     "error": {
       "error_no_poi_found": "No POI found. Please try again.",
       "error_no_canton": "Please select a canton.",
       "error_no_poi_id": "Please enter a POI ID.",
-      "error_invalid_poi_id": "Invalid POI ID."
+      "error_invalid_poi_id": "Invalid POI ID.",
+      "poi_auth_required": "The search API requires authorization. Use the POI ID or map method.",
+      "poi_unavailable": "Location service unavailable. Try again later.",
+      "poi_response_invalid": "Unexpected API response.",
+      "poi_query_short": "Enter at least two characters."
     },
     "create_entry": {
       "default": "Wetter-Alarm has been successfully set up with the selected POI."
@@ -417,9 +449,9 @@
     },
     "set_poi_by": {
       "options": {
-        "set_by_id": "Enter a POI ID",
-        "set_by_search": "Search POI by Canton and Location",
-        "set_by_map": "Select on Map"
+        "set_by_id": "Enter a live POI ID",
+        "set_by_search": "Search live by name or postal code",
+        "set_by_map": "Select nearest location on map"
       }
     },
     "canton": {

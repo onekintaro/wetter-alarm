@@ -391,13 +391,45 @@
           "device_maps": "Mappe",
           "device_camera": "Livecams"
         }
+      },
+      "live_search": {
+        "title": "Ricerca luogo (sperimentale)",
+        "description": "Inserisci un nome o CAP. Se serve autorizzazione, usa l’ID o la mappa.",
+        "data": {
+          "poi_search": "Nome o CAP"
+        }
+      },
+      "live_id": {
+        "title": "Inserisci ID POI",
+        "description": "Inserisci un ID POI numerico.",
+        "data": {
+          "poi_id": "ID POI"
+        }
+      },
+      "live_select": {
+        "title": "Seleziona un luogo",
+        "description": "Conferma il luogo restituito dall’API.",
+        "data": {
+          "poi_id": "Luogo"
+        }
+      },
+      "live_map": {
+        "title": "Seleziona un luogo sulla mappa",
+        "description": "L’API restituisce il luogo più vicino. Confermalo nel prossimo passaggio.",
+        "data": {
+          "poi_map": "Coordinate"
+        }
       }
     },
     "error": {
       "error_no_poi_found": "Nessun POI trovato. Per favore, riprova.",
       "error_no_canton": "Seleziona un cantone.",
       "error_no_poi_id": "Inserisci un ID POI.",
-      "error_invalid_poi_id": "ID POI non valido."
+      "error_invalid_poi_id": "ID POI non valido.",
+      "poi_auth_required": "L’API di ricerca richiede autorizzazione. Usa l’ID o la mappa.",
+      "poi_unavailable": "Servizio non disponibile. Riprova più tardi.",
+      "poi_response_invalid": "Risposta API inattesa.",
+      "poi_query_short": "Inserisci almeno due caratteri."
     },
     "create_entry": {
       "default": "Allarme Meteo è stato configurato con successo con il POI selezionato."
@@ -417,9 +449,9 @@
     },
     "set_poi_by": {
       "options": {
-        "set_by_id": "Inserisci un ID POI",
-        "set_by_search": "Cerca POI per Cantone e Luogo",
-        "set_by_map": "Seleziona sulla Mappa"
+        "set_by_id": "Inserisci un ID POI in tempo reale",
+        "set_by_search": "Ricerca per nome o CAP",
+        "set_by_map": "Seleziona il luogo più vicino sulla mappa"
       }
     },
     "canton": {

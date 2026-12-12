@@ -391,13 +391,45 @@
           "device_maps": "Cartes",
           "device_camera": "Livecams"
         }
+      },
+      "live_search": {
+        "title": "Recherche de lieu (expérimentale)",
+        "description": "Saisissez un nom ou code postal. Si une autorisation est nécessaire, utilisez l’ID ou la carte.",
+        "data": {
+          "poi_search": "Nom ou code postal"
+        }
+      },
+      "live_id": {
+        "title": "Saisir un ID POI",
+        "description": "Saisissez un ID POI numérique.",
+        "data": {
+          "poi_id": "ID POI"
+        }
+      },
+      "live_select": {
+        "title": "Choisir un lieu",
+        "description": "Confirmez le lieu retourné par l’API.",
+        "data": {
+          "poi_id": "Lieu"
+        }
+      },
+      "live_map": {
+        "title": "Choisir un lieu sur la carte",
+        "description": "L’API retourne le lieu le plus proche. Confirmez-le à l’étape suivante.",
+        "data": {
+          "poi_map": "Coordonnées"
+        }
       }
     },
     "error": {
       "error_no_poi_found": "Aucun POI trouvé. Veuillez réessayer.",
       "error_no_canton": "Veuillez sélectionner un canton.",
       "error_no_poi_id": "Veuillez entrer un ID de POI.",
-      "error_invalid_poi_id": "ID de POI invalide."
+      "error_invalid_poi_id": "ID de POI invalide.",
+      "poi_auth_required": "L’API de recherche exige une autorisation. Utilisez l’ID ou la carte.",
+      "poi_unavailable": "Service indisponible. Réessayez plus tard.",
+      "poi_response_invalid": "Réponse API inattendue.",
+      "poi_query_short": "Saisissez au moins deux caractères."
     },
     "create_entry": {
       "default": "Alerte Météo a été configuré avec succès avec le POI sélectionné."
@@ -417,9 +449,9 @@
     },
     "set_poi_by": {
       "options": {
-        "set_by_id": "Entrer un ID de POI",
-        "set_by_search": "Rechercher un POI par Canton et Lieu",
-        "set_by_map": "Sélectionner sur la Carte"
+        "set_by_id": "Saisir un ID POI en direct",
+        "set_by_search": "Recherche par nom ou code postal",
+        "set_by_map": "Choisir le lieu le plus proche sur la carte"
       }
     },
     "canton": {
