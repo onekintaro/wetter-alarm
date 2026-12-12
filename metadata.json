@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "dataset": "pois.json",
+  "repository_snapshot_date": "2024-07-04",
+  "upstream_data_date": null,
+  "git_blob_sha": "5302ed96f8799447f9e0a9157b953d0b0db063a7",
+  "automated_updates": false
+}
