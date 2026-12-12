@@ -23,13 +23,11 @@ Read the [contribution guidelines](https://github.com/onekintaro/wetter-alarm/bl
 Clone the independent `documentation` branch and use Node.js:
 
 ```sh
-git fetch origin data
-git worktree add --detach .data origin/data
 npm install
 npm run docs:dev
 npm run docs:build
 ```
 
-The build generates regional search files from the shared `data` branch snapshot. Generated files are not committed. It does not call the Wetter-Alarm API.
+The build prepares the logo and static site only. The experimental live POI control makes requests at runtime. The original component, snapshot and preparation script remain available but are disabled in the active site.
 
 The Pages workflow runs on pushes to the documentation branch. Pages must use GitHub Actions and the github-pages environment must permit this branch.

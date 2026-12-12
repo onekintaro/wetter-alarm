@@ -4,16 +4,18 @@ outline: false
 
 # Find your location
 
-Search the bundled Wetter-Alarm POI directory by name or numeric POI ID. Select a canton or other region first, then narrow the results by location type. Use the copy button to paste an ID into Home Assistant.
+::: warning Experimental live search
+The new control is a development preview. Direct POI ID and coordinate requests succeeded in API tests on 12 December 2026. Name and postal-code search returned HTTP 401. Browser CORS support is not established. No credentials are shipped with this site.
+:::
 
-The directory uses the shared [POI data branch](https://github.com/onekintaro/wetter-alarm/tree/data). The existing snapshot was committed on 4 July 2024; the upstream data date is unknown. This is not a live search of the official service. Postal-code search is not available.
+Look up a location directly with Wetter-Alarm. Enter a name or postal code, a known POI ID, or coordinates. Requests are sent only when you submit the form. Copy the resulting POI ID to Home Assistant. Postal codes are displayed when supplied by the API.
 
 <script setup>
-import PoiDirectory from './components/PoiDirectory.vue'
+import LivePoiDirectory from './components/LivePoiDirectory.vue'
 </script>
 
 <ClientOnly>
-  <PoiDirectory />
+  <LivePoiDirectory />
 </ClientOnly>
 
-The [original canton lists](https://github.com/onekintaro/wetter-alarm/tree/main/POIs/by-canton) are also available on GitHub.
+The previous static directory is disabled, not deleted. For stable 0.5.7 and published Beta 1, the [original canton lists](https://github.com/onekintaro/wetter-alarm/tree/main/POIs/by-canton) remain available. The [2024 data snapshot](https://github.com/onekintaro/wetter-alarm/tree/data) is retained.

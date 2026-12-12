@@ -4,9 +4,11 @@
   "type": "module",
   "scripts": {
     "docs:prepare": "node scripts/prepare-docs.mjs",
-    "docs:dev": "npm run docs:prepare && vitepress dev docs",
-    "docs:build": "npm run docs:prepare && vitepress build docs",
-    "docs:preview": "vitepress preview docs"
+    "docs:dev": "npm run docs:assets && vitepress dev docs",
+    "docs:build": "npm run docs:assets && vitepress build docs",
+    "docs:preview": "vitepress preview docs",
+    "docs:assets": "node scripts/prepare-assets.mjs",
+    "test:poi": "node --test tests/poi-lookup.test.mjs"
   },
   "devDependencies": {
     "vitepress": "1.6.4",

@@ -19,4 +19,8 @@ Add another integration entry to monitor a different location.
 
 ## Postal codes and map search
 
+::: tip Development preview
+The development branch switches to live POI ID lookup and nearest-location map selection, with experimental text / postal-code search. The public text search endpoint currently returns HTTP 401. The instructions above still apply to stable 0.5.7 and published Beta 1.
+:::
+
 The packaged POI database does not contain postal codes. The current configuration search matches names rather than postal codes. Map selection is not available in the published configuration flow.

@@ -14,15 +14,10 @@ Planned changes include simulations on the normal entities of a chosen productio
 
 Exact action schemas, supported scenarios and behavior must be verified against the next release before being documented as available. Dedicated flood and forest-fire integration is still planned.
 
-## Shared location data
+## Live location lookup
 
-The documentation already builds from a separate POI snapshot branch. Planned integration behavior:
+The development branch now experiments with live POI ID and coordinate lookup and name / postal-code search. The old bundled database remains in the code but is not the default selection method.
 
-- Check a small version/checksum manifest once per Home Assistant instance every 24 hours, not once per hub.
-- Download only changed data, validate it and keep the last valid persistent cache plus bundled fallback.
-- Offer an explicit manual refresh action.
-- Avoid a Home Assistant restart for data-only changes.
-- Maintain a central, low-frequency POI update job after verifying the upstream endpoint and reuse terms.
-- Investigate ETag / Last-Modified support and conditional requests before choosing an upstream polling strategy.
+The documentation uses an experimental live control instead of its static directory. API tests returned HTTP 200 for ID and coordinates, but HTTP 401 for text search. Cross-origin browser requests are not yet verified. No authorization bypass or public credentials are included. A supported API access method is required before the text search can be considered functional.
 
-No scheduled Wetter-Alarm requests or dynamic plugin updates are enabled yet.
+The old data branch is retained. Automatic snapshot refresh is deferred until the new lookup is validated.

@@ -12,17 +12,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Check out shared POI data
-        uses: actions/checkout@v5
-        with:
-          ref: data
-          path: .data
-          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+      - name: Test live POI helpers
+        run: npm run test:poi
       - name: Build documentation
         run: npm run docs:build
       - uses: actions/upload-pages-artifact@v3
