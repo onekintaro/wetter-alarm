@@ -1,19 +1,23 @@
 # Entities and alerts
 
-Each configured location provides selected entities through Home Assistant.
-
 | Platform | Purpose |
 | --- | --- |
-| Sensor | Location information, weather measurements and weather alert information |
+| Sensor | Location information, weather measurements and alert details |
 | Weather | Current conditions and forecasts |
-| Calendar | Weather alert events and their validity periods |
+| Calendar | Weather alert events and validity periods |
 
-Use the integration's entity settings to select the available groups. Exact entity IDs depend on the location and the existing Home Assistant entity registry.
+Enable the desired entity groups in the integration options. Entity IDs depend on your location and the Home Assistant entity registry.
 
-Weather alerts can overlap in time. A dashboard or automation should not assume that only one alert is active.
+## Alert information
 
-The integration depends on the availability and content of the Wetter-Alarm API. Missing data or unavailable entities should be handled in automations. Do not use the integration as your sole source of safety-critical weather warnings.
+The alert sensors expose the number of warnings and details of the selected warning, including its identifier, priority, title and validity dates. Multiple alerts may overlap. Do not assume that the selected alert represents all active alerts.
 
-Dedicated production flood, forest-fire and water measurement integrations are not part of the published 0.5.7 baseline.
+The calendar provides events for warnings with valid start and end dates.
 
-[Back to documentation](README.md)
+## Forecasts
+
+Use Home Assistant's weather card or the `weather.get_forecasts` action to retrieve forecasts supported by the weather entity.
+
+Missing data and temporary API errors are possible. The integration should not be the only source of safety-critical weather warnings.
+
+Production flood, forest-fire and water measurement entities are not part of the published 0.5.7 release.

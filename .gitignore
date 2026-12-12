@@ -1,4 +1,8 @@
 /.history
-/.github
 
 **/__pycache__/
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/public/poi-data/
+docs/public/logo.png

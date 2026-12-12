@@ -1,24 +1,22 @@
 # Configure a location
 
-Open Settings > Devices & services > Add integration > Wetter-Alarm.
+Open **Settings → Devices & services → Add integration → Wetter-Alarm**.
 
 ## Select a location
 
-Choose the API language and one of the available location selection methods:
+Choose the API language and the location selection method:
 
-- **POI ID:** Enter a numeric ID from the [POI directory](../POIs/README.md).
-- **Search:** Select the location types, optionally choose a canton, and enter the location name. If you select no canton, provide a search term.
+- **POI ID:** Enter a numeric location ID from the [POI directory](pois.md).
+- **Search:** Select the location types, optionally choose a canton and enter a place name. Without a canton, provide a search term.
 
-The default location types are towns and town sections. For mountains, airports or other points of interest, adjust the type filter.
+The default types are towns and town sections. Change the type filter for mountains, airports or other points of interest. If several locations match, select the desired result.
 
-If multiple locations match, select the desired result from the list. You can then configure the location name, update settings and desired entities.
+## Configure the hub
 
-## Postal codes and maps
+Choose the display name, language, update interval and entity groups offered by the configuration dialog. The hub represents one location and its associated devices.
 
-The current search matches location names, not postal codes. Map selection is not available in the published configuration flow. Use the POI directory to find locations by canton or type.
+Add another integration entry to monitor a different location.
 
-## Multiple locations
+## Postal codes and map search
 
-Configure a separate integration entry for each location you want to monitor.
-
-[Back to documentation](README.md)
+The packaged POI database does not contain postal codes. The current configuration search matches names rather than postal codes. Map selection is not available in the published configuration flow.

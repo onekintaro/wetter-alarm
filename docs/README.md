@@ -1,20 +1,15 @@
 # Wetter-Alarm documentation
 
-Home Assistant custom integration for Wetter-Alarm weather data and alerts.
-
-## User guide
+The documentation site is prepared for GitHub Pages. The Markdown source is also readable directly on GitHub.
 
 - [Installation and updates](installation.md)
-- [Configure a location](configuration.md)
-- [POI directory by canton](../POIs/README.md)
+- [Configuration](configuration.md)
+- [POI directory](../POIs/README.md)
 - [Entities and alerts](entities.md)
+- [Automations](automations.md)
+- [Troubleshooting](troubleshooting.md)
+- [Development](development.md)
+- [API and data](api.md)
+- [Credits and official links](credits.md)
 
-## Project information
-
-- [Changelog](../CHANGELOG.md)
-- [Contribution guidelines](../CONTRIBUTING.md)
-- [Repository](https://github.com/onekintaro/wetter-alarm)
-- [Releases](https://github.com/onekintaro/wetter-alarm/releases)
-- [Report an issue](https://github.com/onekintaro/wetter-alarm/issues)
-
-These pages describe the published 0.5.7 baseline unless explicitly noted otherwise. Development features are subject to change before 0.6.0 is released.
+The guides describe the published 0.5.7 baseline unless marked as preview.
