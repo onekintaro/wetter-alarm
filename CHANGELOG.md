@@ -2,6 +2,10 @@
 > [!IMPORTANT]
 > This is still a work in progress. The current version is not stable and may contain bugs.
 
+## 0.6.0-beta.3 (unreleased)
+- Request GeoAdmin geometry explicitly, accept numeric coordinate strings and log sanitized response-schema diagnostics.
+- Add an opt-in live POI smoke test and additional parser regression tests.
+
 ## 0.6.0-beta.2 (2026-12-12; pre-release)
 - Add experimental dynamic Swiss location and postal-code search via GeoAdmin, resolving the chosen coordinates to a Wetter-Alarm POI for explicit confirmation.
 - Add live POI ID lookup and nearest-location map selection using the v9 API, while preserving existing config-entry IDs and metadata compatibility.

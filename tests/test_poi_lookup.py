@@ -79,6 +79,7 @@ class TestPoiLookup(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(params["origins"], "zipcode")
         self.assertEqual(params["searchText"], "8051")
         self.assertEqual(params["limit"], 15)
+        self.assertEqual(params["returnGeometry"], "true")
         self.assertEqual(session.get.call_count, 1)
 
     async def test_geocoder_unavailable(self):
@@ -86,3 +87,12 @@ class TestPoiLookup(unittest.IsolatedAsyncioTestCase):
         session.get.return_value.__aenter__.return_value.status = 429
         with self.assertRaisesRegex(PoiLookupError, "poi_geocoding_unavailable"):
             await PoiLookup(session).search_locations("Zürich")
+
+    def test_geocoder_numeric_strings(self):
+        row = {"attrs": {"label": "Zürich", "lat": "47.403", "lon": "8.574"}}
+        self.assertEqual(geoadmin_results({"results": [row]}),
+                         [{"label": "Zürich", "lat": 47.403, "lon": 8.574}])
+
+    def test_geocoder_missing_coordinates(self):
+        with self.assertRaises(PoiLookupError):
+            geoadmin_results({"results": [{"attrs": {"label": "Zürich"}}]})

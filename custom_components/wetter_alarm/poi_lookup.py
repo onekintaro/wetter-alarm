@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import html
+import logging
 import re
 
 import aiohttp
@@ -11,6 +12,7 @@ BASE_URL = "https://my.wetteralarm.ch"
 LANGUAGES = ("de", "fr", "it", "en")
 GEOADMIN_SEARCH = "https://api3.geo.admin.ch/rest/services/ech/SearchServer"
 GEOADMIN_LIMIT = 15
+_LOGGER = logging.getLogger(__name__)
 
 
 class PoiLookupError(Exception):
@@ -75,6 +77,7 @@ def geoadmin_results(data):
     """Read documented GeoAdmin location results; IDs are not Wetter-Alarm IDs."""
     rows = data.get("results") if isinstance(data, dict) else None
     if not isinstance(rows, list):
+        _LOGGER.warning("GeoAdmin response missing results array; response type: %s", type(data).__name__)
         raise PoiLookupError("poi_response_invalid")
     results = []
     seen = set()
@@ -83,8 +86,13 @@ def geoadmin_results(data):
         if not isinstance(attrs, dict):
             continue
         lat, lon = attrs.get("lat"), attrs.get("lon")
-        if (type(lat) not in (int, float) or type(lon) not in (int, float)
-                or not -90 <= lat <= 90 or not -180 <= lon <= 180):
+        if isinstance(lat, bool) or isinstance(lon, bool):
+            continue
+        try:
+            lat, lon = float(lat), float(lon)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not (-90 <= lat <= 90 and -180 <= lon <= 180):
             continue
         label = attrs.get("label")
         if not isinstance(label, str):
@@ -100,6 +108,9 @@ def geoadmin_results(data):
         if len(results) == GEOADMIN_LIMIT:
             break
     if rows and not results:
+        first = rows[0]
+        attrs = first.get("attrs") if isinstance(first, dict) else None
+        _LOGGER.warning("GeoAdmin returned %d rows without usable coordinates or labels; attribute keys: %s", len(rows), sorted(attrs) if isinstance(attrs, dict) else [])
         raise PoiLookupError("poi_response_invalid")
     return results
 
@@ -138,7 +149,7 @@ class PoiLookup:
                     else "zipcode,gg25,district,gazetteer",
                     "limit": GEOADMIN_LIMIT,
                     "sr": 4326,
-                    "returnGeometry": "false",
+                    "returnGeometry": "true",
                 },
                 headers={"Accept": "application/json"},
                 timeout=aiohttp.ClientTimeout(total=20),
